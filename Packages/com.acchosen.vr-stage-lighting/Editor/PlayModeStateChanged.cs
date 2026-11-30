@@ -22,14 +22,14 @@ namespace VRSL.EditorScripts
             //LoadFixtureSettings();
         }
 
-        static void RunOnce()
+        private static void RunOnce()
         {
             LoadFixtureSettings();
-        //  Debug.Log("Running Once... " + EditorApplication.update);
+            //Debug.Log("Running Once... " + EditorApplication.update);
             EditorApplication.update -= RunOnce;
         }
 
-        static void OnEditorSceneManagerSceneOpened(UnityEngine.SceneManagement.Scene scene, UnityEditor.SceneManagement.OpenSceneMode mode)
+        private static void OnEditorSceneManagerSceneOpened(Scene scene, UnityEditor.SceneManagement.OpenSceneMode mode)
         {
             //Debug.LogFormat("SceneOpened: {0}", scene.name);
             LoadFixtureSettings();
@@ -37,8 +37,7 @@ namespace VRSL.EditorScripts
 
         private static void LogPlayModeState(PlayModeStateChange state)
         {
-    //        Debug.Log(state);
-            if(state == PlayModeStateChange.EnteredEditMode)
+            if (state == PlayModeStateChange.EnteredEditMode)
             {
                 LoadFixtureSettings();
             }
@@ -48,16 +47,10 @@ namespace VRSL.EditorScripts
         private static void LoadFixtureSettings()
         {
             GameObject[] objs;
-            try
-            {
-                Scene scene = SceneManager.GetActiveScene();
-                objs = scene.GetRootGameObjects();
-            }
-            catch(NullReferenceException e)
-            {
-                e.GetType();
-                return;
-            }
+            
+            Scene scene = SceneManager.GetActiveScene();
+            objs = scene.GetRootGameObjects();
+                
             try
             {  
                 foreach(GameObject obj in objs)
@@ -83,12 +76,12 @@ namespace VRSL.EditorScripts
                     // VRStageLighting_DMX_Static[] dmxLights = obj.GetComponentsInChildren<VRStageLighting_DMX_Static>();
                     VRSL_LocalUIControlPanel[] controlPanels = obj.GetComponentsInChildren<VRSL_LocalUIControlPanel>();
 #endif
-                    if(dmxLights != null)
+                    if (dmxLights != null)
                     {
-                        foreach(VRStageLighting_DMX_Static fixture in dmxLights)
+                        foreach (VRStageLighting_DMX_Static fixture in dmxLights)
                         {
                             fixture._ResetProps();
-                            if(Application.isPlaying)
+                            if (Application.isPlaying)
                             {
                                 fixture._UpdateInstancedProperties();
                             }
@@ -99,45 +92,30 @@ namespace VRSL.EditorScripts
                         }
                     }
 
-                    if(audioLinkLasers != null)
+                    if (audioLinkLasers != null)
                     {
                         foreach(VRStageLighting_AudioLink_Laser fixture in audioLinkLasers)
                         {
-                            if(fixture.objRenderers.Length > 0 && fixture.objRenderers[0] != null)
+                            fixture._SetProps();
+                            if(Application.isPlaying)
                             {
-                                fixture._SetProps();
-                                if(Application.isPlaying)
-                                {
-                                    fixture._UpdateInstancedProperties();
-                                }
-                                else
-                                {
-                                    fixture._UpdateInstancedPropertiesSansAudioLink();
-                                }
+                                fixture._UpdateInstancedProperties();
+                            }
+                            else
+                            {
+                                fixture._UpdateInstancedPropertiesSansAudioLink();
                             }
                         }
                     }
-                    if(audioLinkLights != null)
+                    if (audioLinkLights != null)
                     {
                         foreach(VRStageLighting_AudioLink_Static fixture in audioLinkLights)
                         {
-                            if(fixture.objRenderers.Length > 0 && fixture.objRenderers[0] != null)
-                            {
-                                fixture._SetProps();
-                                if(Application.isPlaying)
-                                {
-                                    fixture._UpdateInstancedProperties();
-                                }
-                                else
-                                {
-                                    fixture._UpdateInstancedPropertiesSansAudioLink();
-                                }
-
-                            }
+                            fixture._UpdateInstancedProperties(Application.isPlaying);
                         }
                     }
 
-                    if(controlPanels != null)
+                    if (controlPanels != null)
                     {
                         foreach(VRSL_LocalUIControlPanel panel in controlPanels)
                         {
@@ -145,13 +123,11 @@ namespace VRSL.EditorScripts
                             //Debug.Log("AutoChecking Status");
                         }
                     }
-
                 }
             }
             catch(NullReferenceException e)
             {
-                e.GetType();
-                return;
+                Debug.LogException(e);
             }
         }
     }

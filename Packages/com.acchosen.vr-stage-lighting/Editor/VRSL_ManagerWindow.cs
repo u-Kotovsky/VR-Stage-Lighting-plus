@@ -1147,7 +1147,7 @@ namespace VRSL.EditorScripts
                     }
                     else
                     {
-                        if(!initialize)
+                        if (!initialize)
                         {
                             if(acceptChanges)
                             {
@@ -1158,16 +1158,9 @@ namespace VRSL.EditorScripts
                             {
                                 fixture.ResetChanges(fixture.light, closeMenus);
                             }
-                        }   
-                        fixture.light._SetProps();
-                        if(Application.isPlaying)
-                        {
-                            fixture.light._UpdateInstancedProperties();
                         }
-                        else
-                        {
-                            fixture.light._UpdateInstancedPropertiesSansAudioLink();
-                        }
+                        
+                        fixture.light._UpdateInstancedProperties(Application.isPlaying);
                     }
                 }
                 // foreach(AudioLinkLaserListItem fixture in audioLinkLasers)

@@ -390,13 +390,13 @@ namespace VRSL
         /// </summary>
         public void _UpdateInstancedProperties()
         {
+            if (objRenderers == null || objRenderers.Length == 0)
+            {
+                Debug.LogError($"There are no object renderers on {gameObject.name}.");
+                return;
+            }
             if (props == null)
             {
-                if (objRenderers == null || objRenderers.Length == 0)
-                {
-                    Debug.LogError($"There are no object renderers on {gameObject.name}.");
-                    return;
-                }
                 
                 _ResetProps();
             }
@@ -430,13 +430,13 @@ namespace VRSL
         
         public void _UpdateInstancedPropertiesSansDMX() // Editor, non-playmode
         {
+            if (objRenderers == null || objRenderers.Length == 0)
+            {
+                Debug.LogError($"There are no object renderers on {gameObject.name}.");
+                return;
+            }
             if (props == null)
             {
-                if (objRenderers == null || objRenderers.Length == 0)
-                {
-                    Debug.LogError($"There are no object renderers on {gameObject.name}.");
-                    return;
-                }
                 
                 _ResetProps();
             }

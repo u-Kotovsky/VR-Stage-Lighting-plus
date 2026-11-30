@@ -16,39 +16,29 @@ namespace VRSL.EditorScripts
         private const string DisplayVersionText = "VR Stage Lighting: <b><color=white>{0}</color></b>"; // 6a15ce is hard for eye to read.
         private const string PackagePath = "Packages/com.acchosen.vr-stage-lighting/package.json";
         private readonly Package _package = VRSLPackageUtility.ReadPackage(PackagePath);
-        
-        void OnSceneGUI(SceneView sceneView) { }
 
         private void OnEnable()
         {
             EditorApplication.hierarchyChanged += HierarchyChanged;
-            SceneView.duringSceneGui += OnSceneGUI;
         }
     
         private void OnDisable()
         {
             EditorApplication.hierarchyChanged -= HierarchyChanged;
-            SceneView.duringSceneGui -= OnSceneGUI;
         }
 
         private void UpdateSettings(VRStageLighting_AudioLink_Static fixture)
         {
-            if (fixture.objRenderers.Length <= 0) return;
+            if (fixture.objRenderers == null || fixture.objRenderers.Length == 0) return;
             if (fixture.objRenderers.Any(renderer => renderer == null))
             {
                 Debug.LogError($"'{fixture.name}' has unassigned objRenderers! Please remove them or assign objects!");
                 return;
             }
             
-            fixture._SetProps();
-            
-            if (Application.isPlaying)
+            fixture._UpdateInstancedProperties(Application.isPlaying);
+            if (!Application.isPlaying)
             {
-                fixture._UpdateInstancedProperties();
-            }
-            else
-            {
-                fixture._UpdateInstancedPropertiesSansAudioLink();
                 fixture._CheckConstraints(fixture);
             }
         }
@@ -74,14 +64,11 @@ namespace VRSL.EditorScripts
             if (UdonSharpGUI.DrawDefaultUdonSharpBehaviourHeader(target)) return;
 #endif
             VRSLStyles.ShurikenHeaderCentered($"UnityEditor: {Application.unityVersion}, {DisplayVersionText.Replace("{0}", _package.version)}");
-            EditorGUILayout.Space();
-            EditorGUILayout.Space();
 
             var fixture = (VRStageLighting_AudioLink_Static)target;
             EditorGUI.BeginChangeCheck();
             base.OnInspectorGUI();
             
-
             EditorGUILayout.Space();
             VRSLStyles.GUILine(1);
             
@@ -94,7 +81,7 @@ namespace VRSL.EditorScripts
                 new GUIContent("Control Component Intensities"));
             
             EditorGUI.indentLevel++;
-            if(serializedObject.FindProperty(nameof(fixture.finalIntensityComponentMode)).boolValue)
+            if (serializedObject.FindProperty(nameof(fixture.finalIntensityComponentMode)).boolValue)
             {
                 serializedObject.FindProperty(nameof(fixture.finalIntensityVolumetric)).floatValue  = EditorGUILayout.Slider(new GUIContent("Volumetric Intensity",
                 "Sets the maximum brightness value of Global Intensity for volumetric meshes only. Good for personalized settings of the max brightness of the shader by other users via UI."), 
@@ -119,8 +106,8 @@ namespace VRSL.EditorScripts
                 serializedObject.ApplyModifiedProperties();
                 foreach(var obj in targets)
                 {
-                    VRStageLighting_AudioLink_Static f = (VRStageLighting_AudioLink_Static)obj;
-                    UpdateSettings(f);
+                    VRStageLighting_AudioLink_Static targetFixture = (VRStageLighting_AudioLink_Static)obj;
+                    UpdateSettings(targetFixture);
                 }
                 //EditorGUIUtility.LookLikeControls();
             }

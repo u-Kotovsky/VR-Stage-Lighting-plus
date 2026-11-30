@@ -1,4 +1,5 @@
 ﻿using UnityEngine;
+using UnityEngine.Animations;
 #if UDONSHARP
 using UdonSharp;
 using VRC.SDKBase;
@@ -35,51 +36,40 @@ namespace VRSL
         MonoBehaviour
 #endif
     {
-        //////////////////Public Variables////////////////////
-
         [Header("Audio Link Settings")]
         [SerializeField, FieldChangeCallback(nameof(EnableAudioLink)),
          Tooltip("Enable or disable Audio Link Reaction for this fixture.")]
         private bool enableAudioLink;
 
-
-        //[Tooltip("The Audio Link Script to react to.")]
-        //public AudioLink audioLink;
-
-        [SerializeField, FieldChangeCallback(nameof(Band)), //Range(0, 3)
+        [SerializeField, FieldChangeCallback(nameof(Band)),
          Tooltip("The frequency band of the spectrum to react to.")]
         private AudioLinkBandState band;
-
 
         [SerializeField, FieldChangeCallback(nameof(Delay)), Range(0, 127),
          Tooltip("The level of delay to add to the reaction.")]
         private int delay;
 
-
         [SerializeField, FieldChangeCallback(nameof(BandMultiplier)), Range(1.0f, 15.0f),
          Tooltip("Multiplier for the sensitivity of the reaction.")]
         private float bandMultiplier = 1.0f;
-
-
+        
         [SerializeField, FieldChangeCallback(nameof(ColorChord)),
          Tooltip("Enable Color Chord tinting of the light emission.")]
         private bool enableColorChord;
         
 
         [Header("General Settings")]
-
         [SerializeField, FieldChangeCallback(nameof(GlobalIntensity)), Range(0, 1),
          Tooltip("Sets the overall intensity of the shader. Good for animating or scripting effects related to intensity. Its max value is controlled by Final Intensity.")]
         private float globalIntensity = 1; 
-
-
+        
         [SerializeField, HideInInspector, FieldChangeCallback(nameof(FinalIntensity)), Range(0, 1),
          Tooltip("Sets the maximum brightness value of Global Intensity. Good for personalized settings of the max brightness of the shader by other users via UI.")]
         public float finalIntensity = 1;
 
         [HideInInspector, FieldChangeCallback(nameof(FinalIntensityComponentMode)),
          Tooltip("Choose between setting the Final Intensity for all meshes, or individual meshes")]
-        public bool finalIntensityComponentMode = false;
+        public bool finalIntensityComponentMode;
 
         [HideInInspector, FieldChangeCallback(nameof(FinalIntensityVolumetric)), Range(0, 1),
          Tooltip("Sets the maximum brightness value of Global Intensity For Volumetric Meshes Only. Good for personalized settings of the max brightness of the shader by other users via UI.")]
@@ -105,8 +95,7 @@ namespace VRSL
         [SerializeField, FieldChangeCallback(nameof(TraditionalColorTextureSampling)),
          Tooltip("Check this box if you wish to use traditional color sampling instead of white to black conversion")]
         private bool traditionalColorTextureSampling;
-
-
+        
         [SerializeField, FieldChangeCallback(nameof(TextureSamplingCoordinates)),
          Tooltip("The UV coordinates to sample the color from on the texture.")]
         private Vector2 textureSamplingCoordinates = new Vector2(0.5f, 0.5f);
@@ -118,18 +107,15 @@ namespace VRSL
         [SerializeField, FieldChangeCallback(nameof(ThemeColorTarget)), Range(1, 4),
          Tooltip("Theme Color to Sample from.")]
         private int themeColorTarget = 1;
-
-
+        
         [Space(5)]
         [Header("Movement Settings")]
-
 
         // [Tooltip ("Invert the pan values (Left/Right Movement) for movers.")]
         // [FieldChangeCallback(nameof(InvertPan))]
         // [SerializeField]
         // private bool invertPan;
-
-
+        
         // [Tooltip ("Invert the tilt values (Up/Down Movement) for movers.")]
         // [FieldChangeCallback(nameof(InvertTilt))]
         // [SerializeField]
@@ -147,14 +133,11 @@ namespace VRSL
         [Tooltip ("The target for this mover to follow.")]
         public Transform targetToFollow;
 
-
         // [Tooltip ("The speed at which the target is followed, higher = slower.")]
         // public float targetFollowLerpSpeed = 20.0f;
-
-
+        
         // [Tooltip ("An offset of where the mover will point at relative to the target.")]
         // public Vector3 targetOffset;
-
 
         [Space(5)]
         [Header("Fixture Settings")]
@@ -162,17 +145,10 @@ namespace VRSL
         [SerializeField, FieldChangeCallback(nameof(SpinSpeed)), Range(-10, 10),
          Tooltip("Projection Spin Speed (Udon Override Only).")]
         private float spinSpeed = 4.0f;
-
-
-
-        /////////////////////////////////////////////////////////////////////
+        
         [SerializeField, FieldChangeCallback(nameof(ProjectionSpin)),
          Tooltip("Enable projection spinning (Udon Override Only).")]
         private bool enableAutoSpin;
-
-
-
-
 
         /////////////////////////////////
         // [Range(0,360.0f)]
@@ -190,16 +166,13 @@ namespace VRSL
         // float startPanOffset;
         ////////////////////////////////////
 
-
-
         [SerializeField, FieldChangeCallback(nameof(SelectGOBO)), Range(1, 8),
          Tooltip("Use this to change what projection is selected")]
         private int selectGOBO = 1;
 
 
         [Header("Mesh Settings")]
-        ////
-        [Tooltip ("The meshes used to make up the light. You need atleast 1 mesh in this group for the script to work properly.")]
+        [Tooltip ("The meshes used to make up the light. You need at least 1 mesh in this group for the script to work properly.")]
         public MeshRenderer[] objRenderers;
 
 
@@ -220,249 +193,179 @@ namespace VRSL
 
         /////////////////Private Variables//////////////////
         
-        private MaterialPropertyBlock props;
+        private MaterialPropertyBlock _props;
         //bool enableInstancing;
-        float targetPanAngle, targetTiltAngle;
-        private Vector3 targetToFollowLast;
-        float[] spectrumBands;
-        private bool wasChanged;
-        private Color previousColorTint;
-        private Transform previousTargetToFollowTransform;
+        private float _targetPanAngle, _targetTiltAngle;
+        private Vector3 _targetToFollowLast;
+        private float[] _spectrumBands;
+        private bool _wasChanged;
         
-        private float previousConeWidth, previousConeLength, previousGlobalIntensity, previousFinalIntensity, previousMaxConeLength;
-        private float previousFinalIntensityVolumetric, previousFinalIntensityProjection, previousFinalIntensityFixture;
-        private int previousGOBOSelection;
         [HideInInspector]
-        public UnityEngine.Animations.AimConstraint targetConstraint;
+        public AimConstraint targetConstraint;
         [HideInInspector]
         public bool foldout;
 
-        void OnEnable() 
-        {
-            Init(true);
-        }
-
-        void Start()
-        {
-            Init(true);
-        }
-
+        private void OnEnable() => Init(true);
+        
+        private void Start() => Init(true);
+        
         public void _SetProps()
         {
-            props = new MaterialPropertyBlock();
+            _props = new MaterialPropertyBlock();
         }
-    /////////////////////////////////////////////////////////////////////////PROPERTIES///////////////////////////////////////////////////////////////////////////////////////////////
+
+        #region Properties
+
         public Color LightColorTint
         {
-            get
-            {
-                return lightColorTint;
-            }
+            get => lightColorTint;
             set
             {
-                previousColorTint = lightColorTint;
                 lightColorTint = value;
-                _UpdateInstancedProperties();
+                _UpdateInstancedProperties(true);
             }
         }
         public float ConeWidth
         {
-            get
-            {
-                return coneWidth;
-            }
+            get => coneWidth;
             set
             {
-                previousConeWidth = coneWidth;
                 coneWidth = value;
-                _UpdateInstancedProperties();
+                _UpdateInstancedProperties(true);
             }
         }
         public float ConeLength
         {
-            get
-            {
-                return coneLength;
-            }
+            get => coneLength;
             set
             {
-                previousConeLength = coneLength;
                 coneLength = value;
-                _UpdateInstancedProperties();
+                _UpdateInstancedProperties(true);
             }
         }
 
             public float MaxConeLength
         {
-            get
-            {
-                return maxConeLength;
-            }
+            get => maxConeLength;
             set
             {
-                previousMaxConeLength = maxConeLength;
                 maxConeLength = value;
-                _UpdateInstancedProperties();
+                _UpdateInstancedProperties(true);
             }
         }
         public float GlobalIntensity
         {
-            get
-            {
-                return globalIntensity;
-            }
+            get => globalIntensity;
             set
             {
-                previousGlobalIntensity = globalIntensity;
                 globalIntensity = value;
-                _UpdateInstancedProperties();
+                _UpdateInstancedProperties(true);
             }
         }
         public float FinalIntensity
         {
-            get
-            {
-                return finalIntensity;
-            }
+            get => finalIntensity;
             set
             {
-                previousFinalIntensity = finalIntensity;
                 finalIntensity = value;
-                _UpdateInstancedProperties();
+                _UpdateInstancedProperties(true);
             }
         }
 
         public bool FinalIntensityComponentMode
         {
-            get
-            {
-                return finalIntensityComponentMode;
-            }
+            get => finalIntensityComponentMode;
             set
             {
                 finalIntensityComponentMode = value;
-                _UpdateInstancedProperties();
+                _UpdateInstancedProperties(true);
             }            
         }
         public float FinalIntensityVolumetric
         {
-            get
-            {
-                return finalIntensityVolumetric;
-            }
+            get => finalIntensityVolumetric;
             set
             {
-                previousFinalIntensityVolumetric = finalIntensityVolumetric;
                 finalIntensityVolumetric  = value;
-                _UpdateInstancedProperties();
+                _UpdateInstancedProperties(true);
             }
         }
 
         public float FinalIntensityProjection
         {
-            get
-            {
-                return finalIntensityProjection;
-            }
+            get => finalIntensityProjection;
             set
             {
-                previousFinalIntensityProjection = finalIntensityProjection;
                 finalIntensityProjection  = value;
-                _UpdateInstancedProperties();
+                _UpdateInstancedProperties(true);
             }
         }
         public float FinalIntensityFixture
         {
-            get
-            {
-                return finalIntensityFixture;
-            }
+            get => finalIntensityFixture;
             set
             {
-                previousFinalIntensityFixture = finalIntensityFixture;
                 finalIntensityFixture  = value;
-                _UpdateInstancedProperties();
+                _UpdateInstancedProperties(true);
             }
         }
         public int SelectGOBO
         {
-            get
-            {
-                return selectGOBO;
-            }
+            get => selectGOBO;
             set
             {
-                previousGOBOSelection = selectGOBO;
                 selectGOBO = value;
-                _UpdateInstancedProperties();
+                _UpdateInstancedProperties(true);
             }
         }
         public bool EnableAudioLink
         {
-            get
-            {
-                return enableAudioLink;
-            }
+            get => enableAudioLink;
             set
             {
                 enableAudioLink = value;
-                _UpdateInstancedProperties();
+                _UpdateInstancedProperties(true);
             }
         }
         public AudioLinkBandState Band
         {
-            get
-            {
-                return band;
-            }
+            get => band;
             set
             {
                 band = value;
-                _UpdateInstancedProperties();
+                _UpdateInstancedProperties(true);
             }
         }
         public int Delay
         {
-            get
-            {
-                return delay;
-            }
+            get => delay;
             set
             {
                 delay = value;
-                _UpdateInstancedProperties();
+                _UpdateInstancedProperties(true);
             }
         }
         public float BandMultiplier
         {
-            get
-            {
-                return bandMultiplier;
-            }
+            get => bandMultiplier;
             set
             {
                 bandMultiplier = value;
-                _UpdateInstancedProperties();
+                _UpdateInstancedProperties(true);
             }
         }
         public Vector2 TextureSamplingCoordinates
         {
-            get
-            {
-                return textureSamplingCoordinates;
-            }
+            get => textureSamplingCoordinates;
             set
             {
                 textureSamplingCoordinates = value;
-                _UpdateInstancedProperties();
+                _UpdateInstancedProperties(true);
             }
         }
         // public bool InvertPan
         // {
-        //     get
-        //     {
-        //         return invertPan;
-        //     }
+        //     get => invertPan;
         //     set
         //     {
         //         invertPan = value;
@@ -471,10 +374,7 @@ namespace VRSL
         // }
         // public bool InvertTilt
         // {
-        //     get
-        //     {
-        //         return invertTilt;
-        //     }
+        //     get => invertTilt;
         //     set
         //     {
         //         invertTilt = value;
@@ -483,344 +383,234 @@ namespace VRSL
         // }
         public float SpinSpeed
         {
-            get
-            {
-                return spinSpeed;
-            }
+            get => spinSpeed;
             set
             {
                 spinSpeed = value;
-                _UpdateInstancedProperties();
+                _UpdateInstancedProperties(true);
             }
         }
         public bool ProjectionSpin
         {
-            get
-            {
-                return enableAutoSpin;
-            }
+            get => enableAutoSpin;
             set
             {
                 enableAutoSpin = value;
-                _UpdateInstancedProperties();
+                _UpdateInstancedProperties(true);
             }
         }
-            public bool ColorChord
+        public bool ColorChord
         {
-            get
-            {
-                return enableColorChord;
-            }
+            get => enableColorChord;
             set
             {
                 enableColorChord = value;
-                _UpdateInstancedProperties();
+                _UpdateInstancedProperties(true);
             }
         }
-            public bool ColorTextureSampling
+        public bool ColorTextureSampling
+        {
+            get => enableColorTextureSampling;
+            set
             {
-                get
-                {
-                    return enableColorTextureSampling;
-                }
-                set
-                {
-                    enableColorTextureSampling = value;
-                    _UpdateInstancedProperties();
-                }
+                enableColorTextureSampling = value;
+                _UpdateInstancedProperties(true);
             }
+        }
 
-            public bool TraditionalColorTextureSampling
+        public bool TraditionalColorTextureSampling
+        {
+            get => traditionalColorTextureSampling;
+            set
             {
-                get
-                {
-                    return traditionalColorTextureSampling;
-                }
-                set
-                {
-                    traditionalColorTextureSampling = value;
-                    _UpdateInstancedProperties();
-                }
+                traditionalColorTextureSampling = value;
+                _UpdateInstancedProperties(true);
             }
-            public bool ThemeColorSampling
+        }
+        public bool ThemeColorSampling
+        {
+            get => enableThemeColorSampling;
+            set
             {
-                get
-                {
-                    return enableThemeColorSampling;
-                }
-                set
-                {
-                    enableThemeColorSampling = value;
-                    _UpdateInstancedProperties();
-                }
+                enableThemeColorSampling = value;
+                _UpdateInstancedProperties(true);
             }
-            public int ThemeColorTarget
+        }
+        public int ThemeColorTarget
+        {
+            get => themeColorTarget;
+            set
             {
-                get
-                {
-                    return themeColorTarget;
-                }
-                set
-                {
-                    themeColorTarget = value;
-                    _UpdateInstancedProperties();
-                }
+                themeColorTarget = value;
+                _UpdateInstancedProperties(true);
+            }
+        }
+        // public float Pan
+        // {
+        //     get => panOffsetBlueGreen;
+        //     set
+        //     {
+        //         panOffsetBlueGreen = value;
+        //         _UpdateInstancedProperties(true);
+        //     }
+        // }
+        // public float Tilt
+        // {
+        //     get => tiltOffsetBlue;
+        //     set
+        //     {
+        //         tiltOffsetBlue = value;
+        //         _UpdateInstancedProperties(true);
+        //     }
+        
+        #endregion
 
+        private MaterialPropertyBlock _SetFinalIntensityComponents(MaterialPropertyBlock props, MeshRenderer meshRenderer)
+        {
+            if (!finalIntensityComponentMode) return props;
+            if (meshRenderer.gameObject.name.ToLower().Contains("volume") || 
+               meshRenderer.gameObject.name.ToLower().Contains("flare"))
+            {
+                props.SetFloat("_FinalIntensity", finalIntensityVolumetric);
             }
-            // public float Pan
-            // {
-            //     get
-            //     {
-            //         return panOffsetBlueGreen;
-            //     }
-            //     set
-            //     {
-            //         panOffsetBlueGreen = value;
-            //         _UpdateInstancedProperties();
-            //     }
-            // }
-            // public float Tilt
-            // {
-            //     get
-            //     {
-            //         return tiltOffsetBlue;
-            //     }
-            //     set
-            //     {
-            //         tiltOffsetBlue = value;
-            //         _UpdateInstancedProperties();
-            //     }
-            // }
-
-    /////////////////////////////////////////////////////////////////////////END PROPERTIES///////////////////////////////////////////////////////////////////////////////////////////////
-        MaterialPropertyBlock _SetFinalIntensityComponents(MaterialPropertyBlock props, MeshRenderer renderer){
-            if(!finalIntensityComponentMode){return props;}
-                if(renderer.gameObject.name.Contains("Volume") || renderer.gameObject.name.Contains("volume") || renderer.gameObject.name.Contains("Flare") || renderer.gameObject.name.Contains("flare")){
-                    props.SetFloat("_FinalIntensity", finalIntensityVolumetric);
-                }
-                else if(renderer.gameObject.name.Contains("Project") || renderer.gameObject.name.Contains("project")){
-                    props.SetFloat("_FinalIntensity", finalIntensityProjection);
-                }
-                else{
-                    props.SetFloat("_FinalIntensity", finalIntensityFixture);
-                }
+            else if (meshRenderer.gameObject.name.ToLower().Contains("project"))
+            {
+                props.SetFloat("_FinalIntensity", finalIntensityProjection);
+            }
+            else
+            {
+                props.SetFloat("_FinalIntensity", finalIntensityFixture);
+            }
+            
             return props;
         }
-        public void _UpdateInstancedProperties()
-        {   
-            if(props == null)
-            {
-                if(objRenderers.Length > 0 && objRenderers[0] != null)
-                {
-                    _SetProps();
-                }
-                else
-                {
-                    Debug.Log("Please add atleast one fixture renderer.");
-                    return;
-                }
-            }
-            //Color Texture Sampling
-            props.SetFloat("_TextureColorSampleX", textureSamplingCoordinates.x);
-            props.SetFloat("_TextureColorSampleY", textureSamplingCoordinates.y);
-            props.SetInt("_EnableColorTextureSample", enableColorTextureSampling == true ? 1 : 0);
-            props.SetInt("_UseTraditionalSampling", traditionalColorTextureSampling == true ? 1 : 0);
-            props.SetInt("_EnableThemeColorSampling", enableThemeColorSampling == true ? 1 : 0);
-            props.SetInt("_ThemeColorTarget", themeColorTarget);
-
-            //AudioLink Stuff
-            props.SetFloat("_EnableAudioLink", enableAudioLink == true ? 1.0f : 0.0f);
-            props.SetInt("_EnableColorChord", enableColorChord == true ? 1 : 0);
-            //props.SetFloat("_NumBands", spectrumBands.Length);
-            props.SetFloat("_Delay", delay);
-            props.SetFloat("_BandMultiplier", bandMultiplier);
-            int b = (int) band;
-            float ba = 1.0f * b;
-            props.SetFloat("_Band", ba);
-            //Movement Stuff
-            // props.SetInt("_PanInvert", invertPan == true ? 1 : 0);
-            // props.SetInt("_TiltInvert", invertTilt == true ? 1 : 0);
-            props.SetInt("_EnableSpin", enableAutoSpin == true ? 1 : 0);
-            props.SetFloat("_SpinSpeed", spinSpeed);
-            // props.SetFloat("_FixtureRotationX", tiltOffsetBlue);
-            // props.SetFloat("_FixtureBaseRotationY", panOffsetBlueGreen);
-            //Other Stuff
-            props.SetInt("_ProjectionSelection", selectGOBO);
-            props.SetColor("_Emission", lightColorTint);
-            props.SetFloat("_ConeWidth", coneWidth);
-            props.SetFloat("_GlobalIntensity", globalIntensity);
-            props.SetFloat("_FinalIntensity", finalIntensity);
-            props.SetFloat("_ConeLength", Mathf.Abs(coneLength - 10.0f));
-            props.SetFloat("_MaxConeLength", maxConeLength);
-            // for(int i = 0; i < objRenderers.Length; i++)
-            // {
-            //     objRenderers[i].SetPropertyBlock(props);
-            // }
-            foreach (var meshRenderer in objRenderers)
-            {
-                if (meshRenderer != null)
-                {
-                    meshRenderer.SetPropertyBlock(_SetFinalIntensityComponents(props, meshRenderer));
-                }
-            }
-        }
         
-        public void _UpdateInstancedPropertiesSansAudioLink()
+        public void _UpdateInstancedProperties(bool isAudioLinkActive)
         {   
-            if(props == null)
+            if (objRenderers == null || objRenderers.Length == 0)
             {
-                if(objRenderers.Length > 0 && objRenderers[0] != null)
-                {
-                    _SetProps();
-                }
-                else
-                {
-                    Debug.Log("Please add atleast one fixture renderer.");
-                    return;
-                }
+                Debug.LogError("Please add at least one fixture renderer.");
+                return;
             }
+            
+            _SetProps();
+            
             //Color Texture Sampling
-            props.SetFloat("_TextureColorSampleX", textureSamplingCoordinates.x);
-            props.SetFloat("_TextureColorSampleY", textureSamplingCoordinates.y);
-            props.SetInt("_EnableColorTextureSample", enableColorTextureSampling == true ? 1 : 0);
-            props.SetInt("_UseTraditionalSampling", traditionalColorTextureSampling == true ? 1 : 0);
-            props.SetInt("_EnableThemeColorSampling", enableThemeColorSampling == true ? 1 : 0);
-            props.SetInt("_ThemeColorTarget", themeColorTarget);
+            _props.SetFloat("_TextureColorSampleX", textureSamplingCoordinates.x);
+            _props.SetFloat("_TextureColorSampleY", textureSamplingCoordinates.y);
+            _props.SetInt("_EnableColorTextureSample", enableColorTextureSampling ? 1 : 0);
+            _props.SetInt("_UseTraditionalSampling", traditionalColorTextureSampling ? 1 : 0);
+            _props.SetInt("_EnableThemeColorSampling", enableThemeColorSampling ? 1 : 0);
+            _props.SetInt("_ThemeColorTarget", themeColorTarget);
 
             //AudioLink Stuff
-            props.SetFloat("_EnableAudioLink", 0.0f);
-            props.SetInt("_EnableColorChord", 0);
+            _props.SetFloat("_EnableAudioLink", isAudioLinkActive ? (enableAudioLink ? 1f : 0f) : 0f);
+            _props.SetInt("_EnableColorChord", isAudioLinkActive ? (enableColorChord ? 1 : 0) : 0);
             //props.SetFloat("_NumBands", spectrumBands.Length);
-            props.SetFloat("_Delay", delay);
-            props.SetFloat("_BandMultiplier", bandMultiplier);
-            int b = (int) band;
-            float ba = 1.0f * b;
-            props.SetFloat("_Band", ba);
+            _props.SetFloat("_Delay", delay);
+            _props.SetFloat("_BandMultiplier", bandMultiplier);
+            _props.SetFloat("_Band", 1.0f * (int)band);
             //Movement Stuff
-            // props.SetInt("_PanInvert", invertPan == true ? 1 : 0);
-            // props.SetInt("_TiltInvert", invertTilt == true ? 1 : 0);
-            props.SetInt("_EnableSpin", enableAutoSpin == true ? 1 : 0);
-            props.SetFloat("_SpinSpeed", spinSpeed);
+            // props.SetInt("_PanInvert", invertPan ? 1 : 0);
+            // props.SetInt("_TiltInvert", invertTilt ? 1 : 0);
+            _props.SetInt("_EnableSpin", enableAutoSpin ? 1 : 0);
+            _props.SetFloat("_SpinSpeed", spinSpeed);
             // props.SetFloat("_FixtureRotationX", tiltOffsetBlue);
             // props.SetFloat("_FixtureBaseRotationY", panOffsetBlueGreen);
             //Other Stuff
-            props.SetInt("_ProjectionSelection", selectGOBO);
-            props.SetColor("_Emission", lightColorTint);
-            props.SetFloat("_ConeWidth", coneWidth);
-            props.SetFloat("_GlobalIntensity", globalIntensity);
-            props.SetFloat("_FinalIntensity", finalIntensity);
-            props.SetFloat("_ConeLength", Mathf.Abs(coneLength - 10.0f));
-            props.SetFloat("_MaxConeLength", maxConeLength);
-            // for(int i = 0; i < objRenderers.Length; i++)
-            // {
-            //     objRenderers[i].SetPropertyBlock(props);
-            // }
+            _props.SetInt("_ProjectionSelection", selectGOBO);
+            _props.SetColor("_Emission", lightColorTint);
+            _props.SetFloat("_ConeWidth", coneWidth);
+            _props.SetFloat("_GlobalIntensity", globalIntensity);
+            _props.SetFloat("_FinalIntensity", finalIntensity);
+            _props.SetFloat("_ConeLength", Mathf.Abs(coneLength - 10.0f));
+            _props.SetFloat("_MaxConeLength", maxConeLength);
             
             foreach (var meshRenderer in objRenderers)
             {
                 if (meshRenderer != null)
                 {
-                    meshRenderer.SetPropertyBlock(_SetFinalIntensityComponents(props, meshRenderer));
+                    meshRenderer.SetPropertyBlock(_SetFinalIntensityComponents(_props, meshRenderer));
                 }
             }
         }
-        void Init(bool withAL)
+        
+        private void Init(bool withAudioLink)
         {
-            if(objRenderers[0] == null)
-            {
-                return;
-            }
-            if(objRenderers.Length > 0)
-            {
-                _SetProps();
-                previousColorTint = lightColorTint;
-                previousConeWidth = coneWidth;
-                previousConeLength = coneLength;
-                previousMaxConeLength = maxConeLength;
-                previousGOBOSelection = selectGOBO;
-                previousGlobalIntensity = globalIntensity;
-                previousFinalIntensity = finalIntensity;
-                previousFinalIntensityFixture = finalIntensityFixture;
-                previousFinalIntensityProjection = finalIntensityProjection;
-                previousFinalIntensityVolumetric = finalIntensityVolumetric;
-                if(withAL)
-                {
-                    _UpdateInstancedProperties();
-                }
-                else
-                {
-                    _UpdateInstancedPropertiesSansAudioLink();
-                }
-            }
-            else
+            if (objRenderers == null || objRenderers.Length == 0)
             {
                 Debug.Log("Please add at least one fixture renderer.");
                 //enableInstancing = false;
+                return;
             }
+        
+            _SetProps();
+            _UpdateInstancedProperties(withAudioLink);
         }
         
         //EDITOR STUFF
 #if !COMPILER_UDONSHARP && UNITY_EDITOR
-        void SetConstraints(VRStageLighting_AudioLink_Static fixture)
+        private void SetConstraints(VRStageLighting_AudioLink_Static fixture)
         {
-            UnityEngine.Animations.ConstraintSource s = new UnityEngine.Animations.ConstraintSource();
-            s.sourceTransform = fixture.targetToFollow;
-            s.weight = 1.0f;
-            if(fixture.targetConstraint.sourceCount <= 0)
+            ConstraintSource source = new ConstraintSource();
+            
+            source.sourceTransform = fixture.targetToFollow;
+            source.weight = 1.0f;
+            
+            if (fixture.targetConstraint.sourceCount <= 0)
             {
-                fixture.targetConstraint.AddSource(s);
+                fixture.targetConstraint.AddSource(source);
             }
             else
             {
-                fixture.targetConstraint.SetSource(0,s);
+                fixture.targetConstraint.SetSource(0,source);
             }
             //Debug.Log(fixture.name + " is set to follow " + fixture.targetConstraint.GetSource(0).sourceTransform.name);
         }
         
         public void _CheckConstraints(VRStageLighting_AudioLink_Static fixture)
         {
-            if(fixture.targetToFollow != null)
+            if (fixture.targetToFollow == null) return;
+            
+            if (fixture.targetConstraint == null)
             {
-                if(fixture.targetConstraint == null)
+                //Debug.Log("Couldn't Find Target Constraint... Attempting To grab it");
+                bool hasConstraint = false;
+                AimConstraint[] constraints = fixture.GetComponentsInChildren<AimConstraint>();
+                foreach(var constraint in constraints)
                 {
-                    //Debug.Log("Couldn't Find Target Constraint... Attempting To grab it");
-                    bool hasConstraint = false;
-                    UnityEngine.Animations.AimConstraint[] childs = fixture.GetComponentsInChildren<UnityEngine.Animations.AimConstraint>();
-                    foreach(UnityEngine.Animations.AimConstraint x in childs)
+                    if (constraint.gameObject.name.Contains("Head"))
                     {
-                        if(x.gameObject.name.Contains("Head"))
-                        {
-                            fixture.targetConstraint = x;
-                            hasConstraint = true;
-                            break;
-                        }
+                        fixture.targetConstraint = constraint;
+                        hasConstraint = true;
+                        break;
                     }
-                    if(!hasConstraint)
-                    {
-                        Debug.Log("This fixture does not support target following/tracking");
-                        fixture.targetToFollow = null;
-                    }
-                    else
+                }
+                if (!hasConstraint)
+                {
+                    Debug.Log("This fixture does not support target following/tracking");
+                    fixture.targetToFollow = null;
+                }
+                else
+                {
+                    SetConstraints(fixture);
+                }
+            }
+            else
+            {
+                //Debug.Log("Found Target Constraint " + fixture.targetConstraint.name + ". Attempting to update source...");
+                if(fixture.targetConstraint.sourceCount > 0)
+                {
+                    //Debug.Log("Constraint already has source... Updating it...");
+                    if(fixture.targetConstraint.GetSource(0).sourceTransform != fixture.targetToFollow)
                     {
                         SetConstraints(fixture);
                     }
                 }
                 else
                 {
-                    //Debug.Log("Found Target Constraint " + fixture.targetConstraint.name + ". Attempting to update source...");
-                    if(fixture.targetConstraint.sourceCount > 0)
-                    {
-                        //Debug.Log("Constraint already has source... Updating it...");
-                        if(fixture.targetConstraint.GetSource(0).sourceTransform != fixture.targetToFollow)
-                        {
-                            SetConstraints(fixture);
-                        }
-                    }
-                    else
-                    {
-                        //Debug.Log("Constraint does not have a source... Updating it...");
-                        SetConstraints(fixture);
-                    }
+                    //Debug.Log("Constraint does not have a source... Updating it...");
+                    SetConstraints(fixture);
                 }
             }
         }
