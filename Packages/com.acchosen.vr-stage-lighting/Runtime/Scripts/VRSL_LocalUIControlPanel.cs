@@ -370,7 +370,12 @@ namespace VRSL
 #endif
             SetStrobeTextureStatus();
         }
-        
+
+        private void OnApplicationQuit()
+        {
+            _ForceClearVideoSampleTextures();
+        }
+
         /// <summary>
         /// Apply SourceVideoTexture on targetDeserializerMaterial and globalChannelCrt.
         /// </summary>
@@ -1000,25 +1005,25 @@ namespace VRSL
         {
             if (videoSampleTargetTexture == null) return;
             
-            foreach(var material in laserMaterials)
+            SetVideoSampleTextures(_samplingTexture, videoSampleTargetTexture, 
+                laserMaterials, fixtureMaterials, discoBallMaterials, projectionMaterials, volumetricMaterials);
+        }
+        
+        public void _ForceClearVideoSampleTextures()
+        {
+            SetVideoSampleTextures(_samplingTexture, null, 
+                laserMaterials, fixtureMaterials, discoBallMaterials, projectionMaterials, volumetricMaterials);
+        }
+
+        private void SetVideoSampleTextures(int nameId, Texture texture, params Material[][] materialArrays)
+        {
+            Debug.Log($"{nameof(SetVideoSampleTextures)} {nameId} {texture}");
+            foreach (var materialArray in materialArrays)
             {
-                ApplyIfPropertyExists(material, _samplingTexture, videoSampleTargetTexture);
-            }
-            foreach(var material in fixtureMaterials)
-            {
-                ApplyIfPropertyExists(material, _samplingTexture, videoSampleTargetTexture);
-            }
-            foreach(var material in discoBallMaterials)
-            {
-                ApplyIfPropertyExists(material, _samplingTexture, videoSampleTargetTexture);
-            }
-            foreach(var material in projectionMaterials)
-            {
-                ApplyIfPropertyExists(material, _samplingTexture, videoSampleTargetTexture);
-            }
-            foreach(var material in volumetricMaterials)
-            {
-                ApplyIfPropertyExists(material, _samplingTexture, videoSampleTargetTexture);
+                foreach (var material in materialArray)
+                {
+                    ApplyIfPropertyExists(material, nameId, texture);
+                }
             }
         }
         
