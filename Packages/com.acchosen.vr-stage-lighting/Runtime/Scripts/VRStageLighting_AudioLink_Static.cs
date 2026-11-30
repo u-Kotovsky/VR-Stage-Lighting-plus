@@ -39,8 +39,7 @@ namespace VRSL
 
         [Header("Audio Link Settings")]
         [SerializeField, FieldChangeCallback(nameof(EnableAudioLink)),
-         Tooltip("Enable or disable Audio Link Reaction for this fixture.")
-        ]
+         Tooltip("Enable or disable Audio Link Reaction for this fixture.")]
         private bool enableAudioLink;
 
 
@@ -58,7 +57,7 @@ namespace VRSL
 
 
         [SerializeField, FieldChangeCallback(nameof(BandMultiplier)), Range(1.0f, 15.0f),
-         Tooltip("Multiplier for the sensativity of the reaction.")]
+         Tooltip("Multiplier for the sensitivity of the reaction.")]
         private float bandMultiplier = 1.0f;
 
 
@@ -100,7 +99,7 @@ namespace VRSL
 
 
         [SerializeField, FieldChangeCallback(nameof(ColorTextureSampling)),
-         Tooltip("Check this box if you wish to sample seperate texture for the color. The color will be influenced by the intensity of the original emission color! The texture is set in the shader itself.")]
+         Tooltip("Check this box if you wish to sample separate texture for the color. The color will be influenced by the intensity of the original emission color! The texture is set in the shader itself.")]
         private bool enableColorTextureSampling;
 
         [SerializeField, FieldChangeCallback(nameof(TraditionalColorTextureSampling)),
@@ -755,7 +754,7 @@ namespace VRSL
             }
             else
             {
-                Debug.Log("Please add atleast one fixture renderer.");
+                Debug.Log("Please add at least one fixture renderer.");
                 //enableInstancing = false;
             }
         }
