@@ -175,7 +175,7 @@ namespace VRSL
         public bool useLegacyStaticLights;
         
         //public bool adjustInGameInterpolation;
-        public bool sperateInGameInterpolationSpeed = true;
+        public bool separateInGameInterpolationSpeed = true;
         public float inGameInterpolationModifier = 1.55f;
         
         public bool outputDebugLogs;
