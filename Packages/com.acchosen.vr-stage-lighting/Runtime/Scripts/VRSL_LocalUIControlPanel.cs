@@ -265,24 +265,24 @@ namespace VRSL
         {
             foreach(var renderTexture in DMX_CRTS_Legacy)
             {
-                if(renderTexture == null) continue;
-                if(renderTexture.name.Contains("Strobe") && renderTexture.material.HasProperty(_disableStrobe))
+                if (renderTexture == null) continue;
+                if (renderTexture.name.Contains("Strobe") && renderTexture.material.HasProperty(_disableStrobe))
                 {
                     renderTexture.material.SetFloat(_disableStrobe, GlobalDisableStrobe ? 1f : 0f);
                 }
             }       
             foreach(var renderTexture in DMX_CRTS_Horizontal)
             {
-                if(renderTexture == null) continue;
-                if(renderTexture.name.Contains("Strobe") && renderTexture.material.HasProperty(_disableStrobe))
+                if (renderTexture == null) continue;
+                if (renderTexture.name.Contains("Strobe") && renderTexture.material.HasProperty(_disableStrobe))
                 {
                     renderTexture.material.SetFloat(_disableStrobe, GlobalDisableStrobe ? 1f : 0f);
                 }
             }        
             foreach(var renderTexture in DMX_CRTS_Vertical)
             {
-                if(renderTexture == null) continue;
-                if(renderTexture.name.Contains("Strobe") && renderTexture.material.HasProperty(_disableStrobe))
+                if (renderTexture == null) continue;
+                if (renderTexture.name.Contains("Strobe") && renderTexture.material.HasProperty(_disableStrobe))
                 {
                     renderTexture.material.SetFloat(_disableStrobe, GlobalDisableStrobe ? 1f : 0f);
                 }
@@ -301,11 +301,11 @@ namespace VRSL
 
         private void ReduceInGameInterpolation()
         {
-            if (!sperateInGameInterpolationSpeed) return;
+            if (!separateInGameInterpolationSpeed) return;
             
             foreach(var renderTexture in DMX_CRTS_Horizontal)
             {
-                if(renderTexture.material != null && renderTexture.material.name.Contains("Interpolated"))
+                if (renderTexture.material != null && renderTexture.material.name.Contains("Interpolated"))
                 {
                     float max = Mathf.Clamp01(renderTexture.material.GetFloat(_maximumSmoothnessDmx));
                     float min = Mathf.Clamp01(renderTexture.material.GetFloat(_minimumSmoothnessDmx));
@@ -315,7 +315,7 @@ namespace VRSL
             }
             foreach(var renderTexture in DMX_CRTS_Vertical)
             {
-                if(renderTexture.material != null && renderTexture.material.name.Contains("Interpolated"))
+                if (renderTexture.material != null && renderTexture.material.name.Contains("Interpolated"))
                 {
                     float max = Mathf.Clamp01(renderTexture.material.GetFloat(_maximumSmoothnessDmx));
                     float min = Mathf.Clamp01(renderTexture.material.GetFloat(_minimumSmoothnessDmx));
@@ -325,7 +325,7 @@ namespace VRSL
             }
             foreach(var renderTexture in DMX_CRTS_Legacy)
             {
-                if(renderTexture.material != null && renderTexture.material.name.Contains("Interpolated"))
+                if (renderTexture.material != null && renderTexture.material.name.Contains("Interpolated"))
                 {
                     float max = Mathf.Clamp01(renderTexture.material.GetFloat(_maximumSmoothnessDmx));
                     float min = Mathf.Clamp01(renderTexture.material.GetFloat(_minimumSmoothnessDmx));
