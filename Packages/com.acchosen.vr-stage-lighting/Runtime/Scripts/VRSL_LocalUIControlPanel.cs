@@ -1378,17 +1378,14 @@ namespace VRSL
         public void _GetNewMaterials()
         {
             var sceneObjects = GetAllObjectsOnlyInScene();
-            var freshFixtureMats = new List<Material>();
-            freshFixtureMats.AddRange(fixtureMaterials);
-            var freshVolumetricMats = new List<Material>();
-            freshVolumetricMats.AddRange(volumetricMaterials);
-            var freshProjectionMats = new List<Material>();
-            freshProjectionMats.AddRange(projectionMaterials);
+            var freshFixtureMats = new List<Material>(fixtureMaterials);
+            var freshVolumetricMats = new List<Material>(volumetricMaterials);
+            var freshProjectionMats = new List<Material>(projectionMaterials);
             
             foreach(var obj in sceneObjects)
             {
-                var meshRenderer = obj.GetComponent<MeshRenderer>();
-                if (meshRenderer == null) continue;
+                if (!obj.TryGetComponent<MeshRenderer>(out var meshRenderer)) continue;
+                
                 if (obj.name.Contains("Fixture") && (obj.name.Contains("Lamp") || obj.name.Contains("Mesh")))
                 {
                     if (!freshFixtureMats.Contains(meshRenderer.sharedMaterial) && (meshRenderer.sharedMaterial.shader.FindPropertyIndex("_Band") != -1 || meshRenderer.sharedMaterial.shader.FindPropertyIndex("_DMXChannel") != -1))
