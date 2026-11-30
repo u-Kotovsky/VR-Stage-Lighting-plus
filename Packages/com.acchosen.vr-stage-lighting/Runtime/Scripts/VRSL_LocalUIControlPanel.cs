@@ -1,4 +1,5 @@
-﻿using UnityEngine;
+﻿using System.Globalization;
+using UnityEngine;
 using UnityEngine.UI;
 #if UDONSHARP
 using UdonSharp;
@@ -1038,7 +1039,7 @@ namespace VRSL
             _SetDiscoBallIntensity();
             _SetLaserIntensity();
             
-            var text = Mathf.Round(masterSlider.value * 100.0f).ToString();
+            var text = Mathf.Round(masterSlider.value * 100.0f).ToString(CultureInfo.InvariantCulture);
             
             SetTextSafe(masterSliderText, text);
             SetTextSafe(masterSliderTextPro, text);
@@ -1052,7 +1053,7 @@ namespace VRSL
                 
                 material.SetFloat(_universalIntensity, Mathf.Lerp(0.0f, fixtureIntensityMax, fixtureSlider.value));
             }
-            var text = Mathf.Round(fixtureSlider.value * 100.0f).ToString();
+            var text = Mathf.Round(fixtureSlider.value * 100.0f).ToString(CultureInfo.InvariantCulture);
             
             SetTextSafe(fixtureSliderText, text);
             SetTextSafe(fixtureSliderTextPro, text);
@@ -1067,7 +1068,7 @@ namespace VRSL
                 material.SetFloat(_universalIntensity, Mathf.Lerp(0.0f, volumetricIntensityMax, volumetricSlider.value));
             }
             
-            var text = Mathf.Round(volumetricSlider.value * 100.0f).ToString();
+            var text = Mathf.Round(volumetricSlider.value * 100.0f).ToString(CultureInfo.InvariantCulture);
             
             SetTextSafe(volumetricSliderText, text);
             SetTextSafe(volumetricSliderTextPro, text);
@@ -1082,7 +1083,7 @@ namespace VRSL
                 material.SetFloat(_universalIntensity, Mathf.Lerp(0.0f, projectionIntensityMax, projectionSlider.value));
             }
             
-            var text = Mathf.Round(projectionSlider.value * 100.0f).ToString();
+            var text = Mathf.Round(projectionSlider.value * 100.0f).ToString(CultureInfo.InvariantCulture);
             
             SetTextSafe(projectionSliderText, text);
             SetTextSafe(projectionSliderTextPro, text);
@@ -1097,7 +1098,7 @@ namespace VRSL
                 material.SetFloat(_universalIntensity, Mathf.Lerp(0.0f, discoballIntensityMax, discoBallSlider.value));
             }
             
-            var text = Mathf.Round(discoBallSlider.value * 100.0f).ToString();
+            var text = Mathf.Round(discoBallSlider.value * 100.0f).ToString(CultureInfo.InvariantCulture);
             
             SetTextSafe(discoBallSliderText, text);
             SetTextSafe(discoBallSliderTextPro, text);
@@ -1112,7 +1113,7 @@ namespace VRSL
                 material.SetFloat(_universalIntensity, Mathf.Lerp(0.0f, laserIntensityMax, laserSlider.value));
             }
             
-            var text = Mathf.Round(laserSlider.value * 100.0f).ToString();
+            var text = Mathf.Round(laserSlider.value * 100.0f).ToString(CultureInfo.InvariantCulture);
             
             SetTextSafe(laserSliderText, text);
             SetTextSafe(laserSliderTextPro, text);
@@ -1124,7 +1125,7 @@ namespace VRSL
             {
                 bloomAnimator.SetFloat("BloomIntensity", bloomSlider.value);
                 
-                var text = Mathf.Round(bloomSlider.value * 100.0f).ToString();
+                var text = Mathf.Round(bloomSlider.value * 100.0f).ToString(CultureInfo.InvariantCulture);
                 
                 SetTextSafe(bloomSliderText, text);
                 SetTextSafe(bloomSliderTextPro, text);
