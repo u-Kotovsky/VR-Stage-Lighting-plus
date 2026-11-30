@@ -1,4 +1,5 @@
 #if !COMPILER_UDONSHARP && UNITY_EDITOR
+using System.Collections;
 using System.Linq;
 using UnityEditor;
 using UnityEngine;
@@ -57,6 +58,19 @@ namespace VRSL.EditorScripts
             g.normal.textColor = new Color(0.8f, 0.8f, 0.8f);
             return g;
         }
+        
+        private readonly BitArray _foldouts = GetBitArray(2, true);
+        private static BitArray GetBitArray(int size, bool value = false)
+        {
+            var bitArray = new BitArray(new bool[size]);
+
+            for (var i = 0; i < bitArray.Count; i++)
+            {
+                bitArray[i] = value;
+            }
+
+            return bitArray;
+        }
 
         public override void OnInspectorGUI()
         {
@@ -69,37 +83,52 @@ namespace VRSL.EditorScripts
             EditorGUI.BeginChangeCheck();
             base.OnInspectorGUI();
             
+            serializedObject.Update();
+            
             EditorGUILayout.Space();
+            
             VRSLStyles.GUILine(1);
             
             EditorGUILayout.Space();
             
-            EditorGUILayout.LabelField("Fine Intensity Controls", SectionLabel());
-            serializedObject.Update();
-            
-            EditorGUILayout.PropertyField(serializedObject.FindProperty(nameof(fixture.finalIntensityComponentMode)), 
-                new GUIContent("Control Component Intensities"));
-            
-            EditorGUI.indentLevel++;
-            if (serializedObject.FindProperty(nameof(fixture.finalIntensityComponentMode)).boolValue)
+            #region Fine intensity controls
+            _foldouts[0] = EditorGUILayout.BeginFoldoutHeaderGroup(_foldouts[0], "Fine Intensity Controls");
+            if (_foldouts[0])
             {
-                serializedObject.FindProperty(nameof(fixture.finalIntensityVolumetric)).floatValue  = EditorGUILayout.Slider(new GUIContent("Volumetric Intensity",
-                "Sets the maximum brightness value of Global Intensity for volumetric meshes only. Good for personalized settings of the max brightness of the shader by other users via UI."), 
-                    fixture.finalIntensityVolumetric, 0.0f, 1.0f);
-                
-                serializedObject.FindProperty(nameof(fixture.finalIntensityProjection)).floatValue  = EditorGUILayout.Slider(new GUIContent("Projection Intensity",
-                "Sets the maximum brightness value of Global Intensity for projection meshes only. Good for personalized settings of the max brightness of the shader by other users via UI."), 
-                    fixture.finalIntensityProjection, 0.0f, 1.0f);
+                EditorGUILayout.PropertyField(
+                    serializedObject.FindProperty(nameof(fixture.finalIntensityComponentMode)),
+                    new GUIContent("Control Component Intensities"));
 
-                serializedObject.FindProperty(nameof(fixture.finalIntensityFixture)).floatValue  = EditorGUILayout.Slider(new GUIContent("Fixture/Other Intensity",
-                "Sets the maximum brightness value of Global Intensity for everything else. Good for personalized settings of the max brightness of the shader by other users via UI."), 
-                    fixture.finalIntensityFixture, 0.0f, 1.0f);
+                EditorGUI.indentLevel++;
+                if (serializedObject.FindProperty(nameof(fixture.finalIntensityComponentMode)).boolValue)
+                {
+                    serializedObject.FindProperty(nameof(fixture.finalIntensityVolumetric)).floatValue =
+                        EditorGUILayout.Slider(new GUIContent("Volumetric Intensity",
+                                "Sets the maximum brightness value of Global Intensity for volumetric meshes only. Good for personalized settings of the max brightness of the shader by other users via UI."),
+                            fixture.finalIntensityVolumetric, 0.0f, 1.0f);
+
+                    serializedObject.FindProperty(nameof(fixture.finalIntensityProjection)).floatValue =
+                        EditorGUILayout.Slider(new GUIContent("Projection Intensity",
+                                "Sets the maximum brightness value of Global Intensity for projection meshes only. Good for personalized settings of the max brightness of the shader by other users via UI."),
+                            fixture.finalIntensityProjection, 0.0f, 1.0f);
+
+                    serializedObject.FindProperty(nameof(fixture.finalIntensityFixture)).floatValue =
+                        EditorGUILayout.Slider(new GUIContent("Fixture/Other Intensity",
+                                "Sets the maximum brightness value of Global Intensity for everything else. Good for personalized settings of the max brightness of the shader by other users via UI."),
+                            fixture.finalIntensityFixture, 0.0f, 1.0f);
+                }
+                else
+                {
+                    serializedObject.FindProperty(nameof(fixture.finalIntensity)).floatValue = EditorGUILayout.Slider(
+                        new GUIContent("Final Intensity",
+                            "Sets the maximum brightness value of Global Intensity. Good for personalized settings of the max brightness of the shader by other users via UI."),
+                        fixture.finalIntensity, 0.0f, 1.0f);
+                }
+
+                EditorGUI.indentLevel--;
             }
-            else
-            {
-                serializedObject.FindProperty(nameof(fixture.finalIntensity)).floatValue  = EditorGUILayout.Slider(new GUIContent("Final Intensity",
-                "Sets the maximum brightness value of Global Intensity. Good for personalized settings of the max brightness of the shader by other users via UI."), fixture.finalIntensity, 0.0f, 1.0f);
-            }
+            EditorGUILayout.EndFoldoutHeaderGroup();
+            #endregion
 
             if (EditorGUI.EndChangeCheck())
             {
