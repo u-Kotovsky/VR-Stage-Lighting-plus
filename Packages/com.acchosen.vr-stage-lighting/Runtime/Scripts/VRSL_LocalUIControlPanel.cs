@@ -3,7 +3,6 @@ using UnityEngine.UI;
 #if UDONSHARP
 using UdonSharp;
 using VRC.SDKBase;
-using VRC.Udon;
 using static VRC.SDKBase.VRCShader;
 #else
 using static UnityEngine.Shader;
@@ -398,8 +397,7 @@ namespace VRSL
                 Debug.LogError($"Deserializer material on '{gameObject.name}' doesn't have texture property.");
                 return;
             }
-
-            Debug.Log($"'{gameObject.name}': Applied texture '{videoSampleTargetTexture.name}' on '{targetDeserializerMaterial.name}' material");
+            
             targetDeserializerMaterial.SetTexture(_mainTex, videoSampleTargetTexture);
 
             if (!globalChannelCrt)
@@ -408,7 +406,6 @@ namespace VRSL
                 return;
             }
 
-            Debug.Log($"'{gameObject.name}': Applied material '{targetDeserializerMaterial.name}' on '{globalChannelCrt.name}' custom render texture");
             globalChannelCrt.material = targetDeserializerMaterial;
         }
 
@@ -1017,7 +1014,6 @@ namespace VRSL
 
         private void SetVideoSampleTextures(int nameId, Texture texture, params Material[][] materialArrays)
         {
-            Debug.Log($"{nameof(SetVideoSampleTextures)} {nameId} {texture}");
             foreach (var materialArray in materialArrays)
             {
                 foreach (var material in materialArray)
