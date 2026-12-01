@@ -1,4 +1,5 @@
-﻿using System.Globalization;
+﻿using System;
+using System.Globalization;
 using UnityEngine;
 using UnityEngine.UI;
 #if UDONSHARP
@@ -183,7 +184,7 @@ namespace VRSL
         [HideInInspector]
         public int volumetricMeshQuality;
 
-        [HideInInspector]
+        [HideInInspector, Obsolete("Being replaced by FixtureManager")]
         public string fixtureDefGUID = "4d88361aa1276d64d8a60009bfb590ed";
 
         [HideInInspector]
