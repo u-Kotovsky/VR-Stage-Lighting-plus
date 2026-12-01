@@ -36,9 +36,9 @@ namespace VRSL.EditorScripts
 
         public static void UpdateFixtures()
         {
-            var maanger = GetAllInstances<FixtureManager>()[0];
+            var managers = GetAllInstances<FixtureManager>()[0];
             
-            maanger.Fixtures = GetAllInstances<FixtureInfo>();
+            managers.Fixtures = GetAllInstances<FixtureInfo>();
         }
         
         public static List<T> GetAllInstances<T>() where T : ScriptableObject
