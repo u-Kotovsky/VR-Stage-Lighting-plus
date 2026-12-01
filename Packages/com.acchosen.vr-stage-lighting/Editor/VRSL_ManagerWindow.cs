@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Linq;
 using UnityEngine;
 
@@ -32,16 +33,14 @@ namespace VRSL.EditorScripts
         private const string Prefix = "VRSL Control Panel";
         
         private static VRSL_ManagerWindowSettings settings;
-        static float panRangeOff = 180f;
-        static float tiltRangeOff = -180f;
+        private static float panRangeOff = 180f;
+        private static float tiltRangeOff = -180f;
         public static Texture logo, github, twitter, discord;
         public bool legacyFixtures;
-        public static bool useGIPrefabs;
 
         public static bool hasLocalPanel, hasDepthLight;
         private static VRSL_LocalUIControlPanel panel;
         private static Light depthLight;
-        //private static Texture2D redTex, greenTex, lightRedTex, lightGreenTex;
 
         //private static List<VRStageLighting_DMX_Static> dmxLights = new List<VRStageLighting_DMX_Static>();
         //private static List<VRStageLighting_AudioLink_Static> audioLinkLights = new List<VRStageLighting_AudioLink_Static>();
@@ -54,13 +53,20 @@ namespace VRSL.EditorScripts
         private static bool[] universeFold = new bool[VRSL_LocalUIControlPanel.MaxUniverseCount];
         private static bool universeFourFold;
         private static bool[] bandFold = new bool[4];
-        static GUIContent colorLabel;
+        private static GUIContent colorLabel;
         private string[] dmxModes = {"Horizontal", "Vertical", "Legacy"};
         private string[] materialChooserList = {"Off","Intensity+Color", "Movement", "Spin", "Strobe Timing", "Strobe Output", "AudioLink Interpolation"};
         private string [] dmxGizmoInfo = {"None", "Channel Only", "Universe + Channel"};
-        private static UnityEngine.Object controlPanelUiPrefab, directionalLightPrefab, uDesktopHorizontalPrefab, uDesktopVerticalPrefab, uDesktopLegacyPrefab, uVidHorizontalPrefab, uVidVerticalPrefab, uVidLegacyPrefab,
-        audioLinkPrefab, audioLinkControllerPrefab, standardAudioLinkControllerPrefab, oscGridReaderHorizontalPrefab, oscGridReaderVerticalPrefab, audioLinkVRSLPrefab, cubeMask, cylinderMask, capsuleMask, sphereMask,
-        proTVVertical, proTVHorizontal, videoTXLVertical, videoTXLHorizontal;
+        private static UnityEngine.Object 
+            controlPanelUiPrefab, directionalLightPrefab, 
+            uDesktopHorizontalPrefab, uDesktopVerticalPrefab, uDesktopLegacyPrefab, 
+            uVidHorizontalPrefab, uVidVerticalPrefab, uVidLegacyPrefab,
+            audioLinkPrefab, audioLinkControllerPrefab, standardAudioLinkControllerPrefab, 
+            oscGridReaderHorizontalPrefab, oscGridReaderVerticalPrefab, 
+            audioLinkVRSLPrefab, 
+            cubeMask, cylinderMask, capsuleMask, sphereMask,
+            proTVVertical, proTVHorizontal, 
+            videoTXLVertical, videoTXLHorizontal;
         private static bool dmxSpawnsFoldout, audioLinkSpawnsFoldout, mainOptionsFoldout, stencilFoldout;
         Vector2 dmxScrollPos, audioLinkScrollPos, mainScrollPos;
         private static bool dmxHover, audioLinkHover;
@@ -82,13 +88,14 @@ namespace VRSL.EditorScripts
         private static UnityEngine.Object laser_h, laser_v, laser_l, laser_a;
         private static UnityEngine.Object sixFour_h, sixFour_v, sixFour_l;
         private static UnityEngine.Object multiLightbar_h, multiLightbar_v, multiLightbar_l;
-        private Material dmx_H_CRT_Color_Mat, dmx_V_CRT_Color_Mat, dmx_L_CRT_Color_Mat,
-        dmx_H_CRT_Mvmt_Mat, dmx_V_CRT_Mvmt_Mat, dmx_L_CRT_Mvmt_Mat,
-        dmx_H_CRT_Spin_Mat,dmx_V_CRT_Spin_Mat,dmx_L_CRT_Spin_Mat,
-        dmx_H_CRT_StrobeTime_Mat, dmx_V_CRT_StrobeTime_Mat, dmx_L_CRT_StrobeTime_Mat,
-        dmx_H_CRT_StrobeOut_Mat, dmx_V_CRT_StrobeOut_Mat, dmx_L_CRT_StrobeOut_Mat,
-        audiolink_CRT_InterpolationMat;
-        private string[] volumetricMeshQualityNames = new string[] {"High", "Medium", "Low"};
+        private Material 
+            dmx_H_CRT_Color_Mat, dmx_V_CRT_Color_Mat, dmx_L_CRT_Color_Mat,
+            dmx_H_CRT_Mvmt_Mat, dmx_V_CRT_Mvmt_Mat, dmx_L_CRT_Mvmt_Mat,
+            dmx_H_CRT_Spin_Mat,dmx_V_CRT_Spin_Mat,dmx_L_CRT_Spin_Mat,
+            dmx_H_CRT_StrobeTime_Mat, dmx_V_CRT_StrobeTime_Mat, dmx_L_CRT_StrobeTime_Mat,
+            dmx_H_CRT_StrobeOut_Mat, dmx_V_CRT_StrobeOut_Mat, dmx_L_CRT_StrobeOut_Mat,
+            audiolink_CRT_InterpolationMat;
+        private string[] volumetricMeshQualityNames = {"High", "Medium", "Low"};
         private int[] volumetricMeshQualityValues = {0, 1, 2};
 
         private MaterialEditor _materialEditor; 
@@ -99,6 +106,7 @@ namespace VRSL.EditorScripts
 
         private static Shader GIDMXLightTextureShader;
         private static bool hasDMXGI;
+        public static bool useGIPrefabs;
 
         private static bool hasUsharpVideo, hasDesktop, hasProTV, hasVideoTXL;
 
@@ -109,23 +117,25 @@ namespace VRSL.EditorScripts
         {
             EditorWindow window = GetWindow<VRSL_ManagerWindow>();
             window.titleContent = new GUIContent(Prefix);
+            
             if (!Application.isPlaying)
             {
                 sceneObjects = GetAllObjectsOnlyInScene();
                 CheckForLocalPanel();
                 CheckForDepthLight();
-                if(hasLocalPanel)
+                if (hasLocalPanel)
                 {
-                    if(panel.isUsingDMX)
-                        GetDMXLights(true);
-                    if(panel.isUsingAudioLink)
+                    if (panel.isUsingDMX)
+                        GetDmxLights(true);
+                    if (panel.isUsingAudioLink)
                         GetAudioLinkLights(true);
 
                     lastDepthLightRequirement = panel.RequireDepthLight;
                     lastVolumetricNoiseToggle = panel.VolumetricNoise;
                     MassHideShowProjections();
                     panel._CheckDepthLightStatus();   
-                }   
+                }
+                
                 CheckDesktopDuplication();
                 CheckUSharpVideo();
                 CheckVideoTXL(); 
@@ -248,63 +258,63 @@ namespace VRSL.EditorScripts
                 Debug.LogError($"{Prefix}: Failed to load  " + AssetDatabase.GUIDToAssetPath("2ed7323806c632f4294ff51d8af9a2b2"));
                 result = false;
             }
-            // if(uDesktopHorizontalPrefab == null)
+            // if (uDesktopHorizontalPrefab == null)
             // {
             //     Debug.LogError($"{PREFIX}: Failed to load  " + AssetDatabase.GUIDToAssetPath("d8bedad6090068740a8d3d9de3c84ea4"));
             //     result = false;
             // }
-            // if(uDesktopVerticalPrefab == null)
+            // if (uDesktopVerticalPrefab == null)
             // {
             //     Debug.LogError($"{PREFIX}: Failed to load " + AssetDatabase.GUIDToAssetPath("b55309c416955b044a48bbced977331d"));
             //     result = false;
             // }
-            // if(uDesktopLegacyPrefab == null)
+            // if (uDesktopLegacyPrefab == null)
             // {
             //     Debug.LogError($"{PREFIX}: Failed to load " + AssetDatabase.GUIDToAssetPath("a6013d8268c98274386159517c50aa09"));
             //     result = false;
             // }
-            // if(uVidHorizontalPrefab == null)
+            // if (uVidHorizontalPrefab == null)
             // {
             //     Debug.LogError($"{PREFIX}: Failed to load " + AssetDatabase.GUIDToAssetPath("e62fe963d8da32147bbd2f1caa73a0de"));
             //     result = false;
             // }
-            // if(uVidVerticalPrefab == null)
+            // if (uVidVerticalPrefab == null)
             // {
             //     Debug.LogError($"{PREFIX}: Failed to load " + AssetDatabase.GUIDToAssetPath("91a099dcf3cff864a9bc08584904554a"));
             //     result = false;
             // }
-            // if(uVidLegacyPrefab == null)
+            // if (uVidLegacyPrefab == null)
             // {
             //     Debug.LogError($"{PREFIX}: Failed to load " + AssetDatabase.GUIDToAssetPath("dd476adc52e8f374da7dd7e4e9274f71"));
             //     result = false;
             // }
-            if(audioLinkPrefab == null)
+            if (audioLinkPrefab == null)
             {
                 // audioLinkPrefab = AssetDatabase.LoadAssetAtPath(audioLinkPathAlt, typeof(GameObject));
-                // if(audioLinkPrefab == null)
+                // if (audioLinkPrefab == null)
                 // {
                     Debug.LogError($"{Prefix}: Failed to load " + AssetDatabase.GUIDToAssetPath("8c1f201f848804f42aa401d0647f8902"));
                     result = false;
                 // }
             }
-            if(audioLinkVRSLPrefab == null)
+            if (audioLinkVRSLPrefab == null)
             {
                 // audioLinkPrefab = AssetDatabase.LoadAssetAtPath(audioLinkPathAlt, typeof(GameObject));
-                // if(audioLinkPrefab == null)
+                // if (audioLinkPrefab == null)
                 // {
                     Debug.LogError($"{Prefix}: Failed to load " + AssetDatabase.GUIDToAssetPath("c341366b553ad354198357faa3169627"));
                     result = false;
                 // }
             }
-            if(audioLinkControllerPrefab == null)
+            if (audioLinkControllerPrefab == null)
             {
                 Debug.LogError($"{Prefix}: Failed to load " + AssetDatabase.GUIDToAssetPath("7156b82dc87d72144bdec0dc4f32a78a"));
                 result = false;
             }
-            if(standardAudioLinkControllerPrefab == null)
+            if (standardAudioLinkControllerPrefab == null)
             {
                 // standardAudioLinkControllerPrefab = AssetDatabase.LoadAssetAtPath(standardAudioLinkControllerPathAlt, typeof(GameObject));
-                // if(standardAudioLinkControllerPrefab == null)
+                // if (standardAudioLinkControllerPrefab == null)
                 // {
                     Debug.LogError($"{Prefix}: Failed to load " + AssetDatabase.GUIDToAssetPath("385ac04e8d2b6f84ea93cb8392fad970"));
                     result = false;
@@ -317,22 +327,17 @@ namespace VRSL.EditorScripts
         {
             hasLocalPanel = false;
             panel = null;
-            colorLabel = new GUIContent();
-            colorLabel.text = "Emission Color";
+            colorLabel = new GUIContent("Emission Color");
+            
             foreach (var go in sceneObjects)
             {
-    #if UDONSHARP
-                #pragma warning disable 0618 //suppressing obsoletion warnings
-                panel = go.GetUdonSharpComponent<VRSL_LocalUIControlPanel>();
-                #pragma warning restore 0618
-    #else
                 panel = go.GetComponent<VRSL_LocalUIControlPanel>();
-    #endif
-               if(panel != null)
-               {
-                   hasLocalPanel = true;
-                   break;
-               }
+
+                if (panel != null)
+                {
+                    hasLocalPanel = true;
+                    break;
+                }
             }
         }
         
@@ -340,13 +345,13 @@ namespace VRSL.EditorScripts
         {
             hasDepthLight = false;
             depthLight = null;
-            //  List<GameObject> sceneObjects = GetAllObjectsOnlyInScene();
+            
             foreach (var go in sceneObjects)
             {
-               if(go.GetComponent<Light>() != null)
+               if (go.GetComponent<Light>() != null)
                {
                    depthLight = go.GetComponent<Light>();
-                   if(depthLight.type == LightType.Directional && depthLight.shadows != LightShadows.None)
+                   if (depthLight.type == LightType.Directional && depthLight.shadows != LightShadows.None)
                    {
                        hasDepthLight = true;
                        break;
@@ -357,43 +362,32 @@ namespace VRSL.EditorScripts
                    }
                }
             }
-
         }
 
-        private static void GetDMXLights(bool updateBools)
+        private static void GetDmxLights(bool updateBooleans)
         {
-            if(updateBools)
+            if (updateBooleans)
             {
                 dmxLights.Clear();
                 foreach(GameObject go in sceneObjects)
                 {
-    #if UDONSHARP
-                    #pragma warning disable 0618 //suppressing obsoletion warnings
-                    var lightScript = go.GetUdonSharpComponent<VRStageLighting_DMX_Static>();
-                    #pragma warning restore 0618 //suppressing obsoletion warnings
-    #else
                     var lightScript = go.GetComponent<VRStageLighting_DMX_Static>();
-    #endif
-                    if(lightScript != null)
+                    if (lightScript != null)
                     {
-                        dmxLights.Add(
-                            new DMXListItem(lightScript, lightScript.foldout)
-                        );
-
+                        dmxLights.Add(new DMXListItem(lightScript, lightScript.foldout));
                     }
                 }
-                dmxLights.Sort((x, y) => x.light._GetDMXChannel().CompareTo(y.light._GetDMXChannel()));
             }
-            else
-            {
-                dmxLights.Sort((x, y) => x.light._GetDMXChannel().CompareTo(y.light._GetDMXChannel()));
-            }
+            
+            dmxLights.Sort((x, y) => x.light._GetDMXChannel().CompareTo(y.light._GetDMXChannel()));
+            
             for(int i = 0; i < universes.Length; i++)
             {
                 universes[i] = new List<DMXListItem>();
+                
                 foreach(var fixture in dmxLights)
                 {
-                    if(fixture.light._GetUniverse() == i+1)
+                    if (fixture.light._GetUniverse() == i + 1)
                     {
                         universes[i].Add(fixture);
                     }
@@ -401,44 +395,28 @@ namespace VRSL.EditorScripts
             }
         }
         
-        private static void GetAudioLinkLights(bool updateBools)
+        private static void GetAudioLinkLights(bool updateBooleans)
         {
-            if(updateBools)
+            if (!updateBooleans) return;
+            
+            audioLinkLights.Clear();
+            
+            foreach(GameObject go in sceneObjects)
             {
-                audioLinkLights.Clear();
-                foreach(GameObject go in sceneObjects)
+                var audioScript = go.GetComponent<VRStageLighting_AudioLink_Static>();
+                if (audioScript != null)
                 {
-    #if UDONSHARP
-                    #pragma warning disable 0618 //suppressing obsoletion warnings
-                    var audioScript = go.GetUdonSharpComponent<VRStageLighting_AudioLink_Static>();
-                    #pragma warning restore 0618 //suppressing obsoletion warnings
-    #else
-                    var audioScript = go.GetComponent<VRStageLighting_AudioLink_Static>();
-    #endif
-                    if(audioScript != null)
-                    {
-                        audioLinkLights.Add(
-                            new AudioLinkListItem(audioScript, audioScript.foldout)
-                        );
-                        continue;
-                    }
-    #if UDONSHARP
-                    #pragma warning disable 0618 //suppressing obsoletion warnings
-                    var laserScript = go.GetUdonSharpComponent<VRStageLighting_AudioLink_Laser>();
-                    #pragma warning restore 0618 //suppressing obsoletion warnings
-    #else
-                    var laserScript = go.GetComponent<VRStageLighting_AudioLink_Laser>();
-    #endif
-                    if(laserScript != null)
-                    {
-                        audioLinkLights.Add(
-                            new AudioLinkListItem(laserScript, laserScript.foldout)
-                        );
-                        continue;
-                    }
+                    audioLinkLights.Add(new AudioLinkListItem(audioScript, audioScript.foldout));
+                    continue;
+                }
+                
+                var laserScript = go.GetComponent<VRStageLighting_AudioLink_Laser>();
+                if (laserScript != null)
+                {
+                    audioLinkLights.Add(new AudioLinkListItem(laserScript, laserScript.foldout));
+                    continue;
                 }
             }
-            //GetAudioLinkLasers(updateBools);
         }
         
         private static List<GameObject> GetAllObjectsOnlyInScene()
@@ -460,40 +438,36 @@ namespace VRSL.EditorScripts
             github = Resources.Load("github-logo") as Texture;
             discord = Resources.Load("discord-logo") as Texture;
             twitter = Resources.Load("twitter-logo") as Texture;
-            // redTex = Resources.Load("redTex") as Texture2D;
-            // lightRedTex = Resources.Load("light_redTex") as Texture2D;
-            // greenTex = Resources.Load("greenTex") as Texture2D;
-            // lightGreenTex = Resources.Load("light_greenTex") as Texture2D;
         }
         
         public static void DrawLogo()
         {
             //GUILayout.BeginArea(new Rect(0,0, Screen.width, Screen.height));
-            // GUILayout.FlexibleSpace();
+            //GUILayout.FlexibleSpace();
             //GUI.DrawTexture(pos,logo,ScaleMode.ScaleToFit);
             //EditorGUI.DrawPreviewTexture(new Rect(0,0,400,150), logo);.
             float size = 30f;
             float space = 15f;
             float outx = 10f;
-            //  EditorGUILayout.Space(10f);
-            //  Color oldColor = GUI.backgroundColor;
+            //EditorGUILayout.Space(10f);
+            //Color oldColor = GUI.backgroundColor;
             LoadLogo();
-            // GUI.backgroundColor = Color.black;
-            // Vector2 contentOffset = new Vector2(0f, -2f);
-            // GUIStyle style = new GUIStyle();
-            // style.fixedHeight = 100;
+            //GUI.backgroundColor = Color.black;
+            //Vector2 contentOffset = new Vector2(0f, -2f);
+            //GUIStyle style = new GUIStyle();
+            //style.fixedHeight = 100;
 
-            // style.contentOffset = contentOffset;
-            // style.alignment = TextAnchor.MiddleCenter;
+            //style.contentOffset = contentOffset;
+            //style.alignment = TextAnchor.MiddleCenter;
 
-            // var rect = GUILayoutUtility.GetRect(300f, 90f, style);
-            // GUILayout.BeginArea(rect, logo);
+            //var rect = GUILayoutUtility.GetRect(300f, 90f, style);
+            //GUILayout.BeginArea(rect, logo);
             EditorGUILayout.BeginHorizontal();
             GUILayout.Space(outx);
             EditorGUILayout.BeginVertical();
-           // GUILayout.FlexibleSpace();
-           GUILayout.Space(space);
-            if(GUILayout.Button(new GUIContent(discord, "Join the VRSL Discord!"), GUILayout.MaxWidth(size), GUILayout.MaxHeight(size)))
+            //GUILayout.FlexibleSpace();
+            GUILayout.Space(space);
+            if (GUILayout.Button(new GUIContent(discord, "Join the VRSL Discord!"), GUILayout.MaxWidth(size), GUILayout.MaxHeight(size)))
             {
                 Application.OpenURL("http://vrsl.dev");
             }
@@ -501,14 +475,14 @@ namespace VRSL.EditorScripts
             EditorGUILayout.EndVertical();
             EditorGUILayout.BeginVertical();
             GUILayout.Space(space);
-            if(GUILayout.Button(new GUIContent(twitter, "Follow AcChosen on Twitter for all the latest VRSL updates!"), GUILayout.MaxWidth(size), GUILayout.MaxHeight(size)))
+            if (GUILayout.Button(new GUIContent(twitter, "Follow AcChosen on Twitter for all the latest VRSL updates!"), GUILayout.MaxWidth(size), GUILayout.MaxHeight(size)))
             {
                 Application.OpenURL("https://twitter.com/ac_chosen");
             }
             EditorGUILayout.EndVertical();
             EditorGUILayout.BeginVertical();
             GUILayout.Space(space);
-            if(GUILayout.Button(new GUIContent(github, "Visit the official VRSL GitHub Repository"), GUILayout.MaxWidth(size), GUILayout.MaxHeight(size)))
+            if (GUILayout.Button(new GUIContent(github, "Visit the official VRSL GitHub Repository"), GUILayout.MaxWidth(size), GUILayout.MaxHeight(size)))
             {
                 Application.OpenURL("https://github.com/AcChosen/VR-Stage-Lighting");
             }
@@ -550,38 +524,8 @@ namespace VRSL.EditorScripts
             // GUI.backgroundColor = oldColor;
             
             //GUILayout.Label(logo);
-            // GUILayout.FlexibleSpace();
+            //GUILayout.FlexibleSpace();
             //GUILayout.EndArea();
-        }
-        
-        private static Rect DrawShurikenCenteredTitle(string title, Vector2 contentOffset, int headerHeight)
-        {
-            var style = new GUIStyle("ShurikenModuleTitle");
-            style.font = new GUIStyle(EditorStyles.boldLabel).font;
-            style.border = new RectOffset(15, 7, 4, 4);
-            style.fontSize = 14;
-            style.fixedHeight = headerHeight;
-            style.contentOffset = contentOffset;
-            style.alignment = TextAnchor.MiddleCenter;
-            var rect = GUILayoutUtility.GetRect(16f, headerHeight, style);
-
-            GUI.Box(rect, title, style);
-            return rect;
-        }
-        
-        public static void ShurikenHeaderCentered(string title)
-        {
-            DrawShurikenCenteredTitle(title, new Vector2(0f, -2f), 22);
-        }
-        
-        public static GUIStyle SectionLabel()
-        {
-            GUIStyle g = new GUIStyle();
-            g.fontSize = 15;
-            g.fontStyle = FontStyle.Bold;
-            g.normal.textColor = Color.white;
-            g.alignment = TextAnchor.MiddleCenter;
-            return g;
         }
         
         private static GUIStyle SecLabel()
@@ -602,14 +546,6 @@ namespace VRSL.EditorScripts
             g.normal.textColor = Color.white;
             g.alignment = TextAnchor.MiddleCenter;
             g.wordWrap = true;
-            return g;
-        }
-        
-        public static GUIStyle BigButton()
-        {
-            GUIStyle g = new GUIStyle("Button");
-            g.fixedHeight = 26;
-            g.fontSize = 17;
             return g;
         }
         
@@ -664,18 +600,6 @@ namespace VRSL.EditorScripts
                 // g.normal.background = redTex;
                 // g.hover.background = lightRedTex;
             }
-            return g;
-        }
-
-        public static GUIStyle Title1()
-        {
-            GUIStyle g = new GUIStyle();
-            g.fontSize = 26;
-            g.fixedHeight = 45;
-            //g.fontStyle = FontStyle.Bold;
-            g.normal.textColor = Color.white;
-            g.hover.textColor = Color.white;
-            g.alignment = TextAnchor.MiddleCenter;
             return g;
         }
         
@@ -757,40 +681,30 @@ namespace VRSL.EditorScripts
 
         private static void SetRangeButton(float range, bool isPan)
         {
-            if (GUILayout.Button(Label(range.ToString(), "Set the field to " + range + "°!"), GUILayout.MaxWidth(50f)))
+            if (!GUILayout.Button(Label(range.ToString(CultureInfo.InvariantCulture), 
+                        $"Set the field to {range}°!"), GUILayout.MaxWidth(50f))) return;
+            
+            if (isPan)
             {
-                if (isPan)
-                {
-                    panRangeOff = range;
-                }
-                else
-                {
-                    tiltRangeOff = range;
-                }
+                panRangeOff = range;
+            }
+            else
+            {
+                tiltRangeOff = range;
             }
         }
 
         private static int GetFixtureCount()
         {
             int fixtureCount = 0;
-            for(int i = 0; i < universes.Length; i++)
+            
+            foreach (var universe in universes)
             {
-                if(universes[i] == null) continue;
-                foreach(var fixture in universes[i])
-                {
-                    fixtureCount++;
-                }
+                if (universe == null) continue;
+
+                fixtureCount += universe.Count;
             }
-            return fixtureCount;
-        }
-        
-        private static int GetAudioLinkFixtureCount()
-        {
-            int fixtureCount = 0;
-            foreach(var fixture in audioLinkLights)
-            {
-                fixtureCount++;
-            }
+            
             return fixtureCount;
         }
         
@@ -798,7 +712,7 @@ namespace VRSL.EditorScripts
         {
             //EditorApplication.playModeStateChanged += LogPlayModeState;
             EditorApplication.hierarchyChanged += HierarchyChanged;
-            //EditorApplication.playModeStateChanged += LogPlayModeState;
+            
             SceneView.duringSceneGui += OnSceneGUI;
             LoadMaterials();
             GetManagerSettings();
@@ -809,12 +723,12 @@ namespace VRSL.EditorScripts
         {
             //EditorApplication.playModeStateChanged -= LogPlayModeState;
             EditorApplication.hierarchyChanged -= HierarchyChanged;
-            //EditorApplication.playModeStateChanged -= LogPlayModeState;
             
-            if(panel != null)
+            if (panel != null)
             {
-                if(panel.fixtureGizmos == 0) SceneView.duringSceneGui -= this.OnSceneGUI;
+                if (panel.fixtureGizmos == 0) SceneView.duringSceneGui -= OnSceneGUI;
             }
+            
             if (_materialEditor != null) 
             {
                 // Free the memory used by default MaterialEditor
@@ -827,7 +741,7 @@ namespace VRSL.EditorScripts
             ResetItems(true);
         }
         
-        private static void ResetItems(bool updateBools)
+        private static void ResetItems(bool updateBooleans)
          {
             sceneObjects = GetAllObjectsOnlyInScene();
             CheckForLocalPanel();
@@ -835,22 +749,21 @@ namespace VRSL.EditorScripts
             
             if (!hasLocalPanel) return;
             
-            if(panel.isUsingDMX) GetDMXLights(updateBools);
-            if(panel.isUsingAudioLink) GetAudioLinkLights(updateBools);
+            if (panel.isUsingDMX) GetDmxLights(updateBooleans);
+            if (panel.isUsingAudioLink) GetAudioLinkLights(updateBooleans);
          }
 
         private static void MassApplyPTRange(bool isPan)
         {
-            for(int i = 0; i < universes.Length; i++)
+            foreach (var universe in universes)
             {
-                if(universes[i] == null) continue;
+                if (universe == null) continue;
                 
-                foreach(var fixture in universes[i])
+                foreach(var fixture in universe)
                 {
-                    if(fixture == null) continue;
-                    if(fixture.light == null) continue;
+                    if (fixture == null || fixture.light == null) continue;
                     
-                    if(isPan)
+                    if (isPan)
                     {
                         fixture.P_maxMinPan = panRangeOff;
                     }
@@ -864,30 +777,29 @@ namespace VRSL.EditorScripts
         
         private static void MassHideShowProjections()
         {
-            if(panel == null)
+            if (panel == null)
             {
                 Debug.LogError("Panel not found!");
                 return;
             }
-            
-            if(panel.isUsingDMX)
+
+            if (panel.isUsingDMX)
             {
-                for(int i = 0; i < universes.Length; i++)
+                foreach (var universe in universes)
                 {
-                    if(universes[i] == null) continue;
-                    
-                    foreach(var fixture in universes[i])
+                    if (universe == null) continue;
+
+                    foreach (var fixture in universe)
                     {
-                        if(fixture == null) continue;
-                        if(fixture.light == null) continue;
+                        if (fixture == null || fixture.light == null) continue;
 
                         if (fixture.light.objRenderers == null)
                         {
                             Debug.LogError($"objRenderers are not assigned for '{fixture.light.name}'");
                             continue;
                         }
-                        
-                        foreach(var rend in fixture.light.objRenderers)
+
+                        foreach (var rend in fixture.light.objRenderers)
                         {
                             if (rend == null)
                             {
@@ -896,54 +808,49 @@ namespace VRSL.EditorScripts
                             }
 
                             var name = rend.gameObject.name;
-                            if(name.Contains("Projection"))
+                            if (name.Contains("Projection"))
                             {
-                                if(name.Contains("Fixture"))
-                                {
-                                    continue;
-                                }
+                                if (name.Contains("Fixture")) continue;
+
                                 rend.gameObject.SetActive(lastDepthLightRequirement);
                                 continue;
                             }
-                            if(name.Contains("Disco"))
+
+                            if (name.Contains("Disco"))
                             {
                                 rend.gameObject.SetActive(lastDepthLightRequirement);
-                                continue;                        
+                                continue;
                             }
                         }
                     }
                 }
             }
-            if(panel.isUsingAudioLink)
+
+            if (panel.isUsingAudioLink)
             {
                 foreach(var fixture in audioLinkLights)
                 {
-                    if(!fixture.isLaser)
+                    if (fixture.isLaser || fixture.light == null) continue;
+                    
+                    foreach(var rend in fixture.light.objRenderers)
                     {
-                        if(fixture.light!=null)
+                        if (rend.gameObject.name.Contains("Projection"))
                         {
-                            foreach(var rend in fixture.light.objRenderers)
-                            {
-                                if(rend.gameObject.name.Contains("Projection"))
-                                {
-                                    if(rend.gameObject.name.Contains("Fixture"))
-                                    {
-                                        continue;
-                                    }
-                                    rend.gameObject.SetActive(lastDepthLightRequirement);
-                                    continue;
-                                }
-                                if(rend.gameObject.name.Contains("Disco"))
-                                {
-                                    rend.gameObject.SetActive(lastDepthLightRequirement);
-                                    continue;                        
-                                }
-                            }
+                            if (rend.gameObject.name.Contains("Fixture")) continue;
+                            
+                            rend.gameObject.SetActive(lastDepthLightRequirement);
+                            continue;
+                        }
+                        if (rend.gameObject.name.Contains("Disco"))
+                        {
+                            rend.gameObject.SetActive(lastDepthLightRequirement);
+                            continue;                        
                         }
                     }
                 }
             }
-            if(hasDepthLight && depthLight != null)
+            
+            if (hasDepthLight && depthLight != null)
             {
                 depthLight.gameObject.SetActive(lastDepthLightRequirement);
             }
@@ -954,9 +861,9 @@ namespace VRSL.EditorScripts
             public int prefabID;
             public List<DMXListItem> fixtures = new List<DMXListItem>();
             
-            public FixturePrefabID(int p_ID)
+            public FixturePrefabID(int prefabId)
             {
-                prefabID = p_ID;
+                prefabID = prefabId;
             }
             
             public void AssignIDs()
@@ -964,14 +871,8 @@ namespace VRSL.EditorScripts
                 var id = 0;
                 foreach(var fixture in fixtures)
                 {
-                    if (fixture == null)
-                    {
-                        continue;
-                    }
-                    if (fixture.light == null)
-                    {
-                        continue;
-                    }
+                    if (fixture == null || fixture.light == null) continue;
+                    
                     fixture.P_fixtureID = prefabID + id;
                     id++;
                 }
@@ -982,27 +883,26 @@ namespace VRSL.EditorScripts
         {
             if (settings == null) return;
             
-            for(int i = 0; i < universes.Length; i++)
+            foreach (var universe in universes)
             {
-                if(universes[i] == null) continue;
-                    
-                foreach(var fixture in universes[i])
+                if (universe == null) continue;
+                
+                foreach(var fixture in universe)
                 {
-                    if(fixture == null) continue;
-                    if(fixture.light == null) continue;
+                    if (fixture == null || fixture.light == null) continue;
                         
                     foreach(var rend in fixture.light.objRenderers)
                     {
                         int type = fixture.light.gameObject.name.Contains("Spot") ? 1 : 0;
                         type = fixture.light.gameObject.name.Contains("Wash") ? 2 : type;
-                        if(type > 0)
+                        if (type > 0)
                         {
-                            if(rend.gameObject.name.Contains("Volumetric"))
+                            if (rend.gameObject.name.Contains("Volumetric"))
                             {
-                                var mf = rend.gameObject.GetComponent<MeshFilter>();
-                                if(mf)
+                                var meshFilter = rend.gameObject.GetComponent<MeshFilter>();
+                                if (meshFilter)
                                 {
-                                    mf.mesh = type == 1 ? spotMesh : washMesh;
+                                    meshFilter.mesh = type == 1 ? spotMesh : washMesh;
                                 }
                             }
                         }
@@ -1012,21 +912,20 @@ namespace VRSL.EditorScripts
 
             foreach(var fixture in audioLinkLights)
             {
-                if(fixture == null) continue;
-                if(fixture.light == null) continue;
+                if (fixture == null || fixture.light == null) continue;
                     
                 foreach(var rend in fixture.light.objRenderers)
                 {
                     int type = fixture.light.gameObject.name.Contains("Spot") ? 1 : 0;
                     type = fixture.light.gameObject.name.Contains("Wash") ? 2 : type;
-                    if(type > 0)
+                    if (type > 0)
                     {
-                        if(rend.gameObject.name.Contains("Volumetric"))
+                        if (rend.gameObject.name.Contains("Volumetric"))
                         {
-                            MeshFilter mf = rend.gameObject.GetComponent<MeshFilter>();
-                            if(mf)
+                            var meshFilter = rend.gameObject.GetComponent<MeshFilter>();
+                            if (meshFilter)
                             {
-                                mf.mesh = type == 1 ? audioSpotMesh : audioWashMesh;
+                                meshFilter.mesh = type == 1 ? audioSpotMesh : audioWashMesh;
                             }
                         }
                     }
@@ -1040,25 +939,24 @@ namespace VRSL.EditorScripts
             // int nullPrefabID = 0;
             var prefabDict = new Dictionary<UnityEngine.Object, FixturePrefabID>();
             
-            for(int i = 0; i < universes.Length; i++)
+            foreach (var universe in universes)
             {
-                if(universes[i] == null) continue;
+                if (universe == null) continue;
                 
-                foreach(var fixture in universes[i])
+                foreach(var fixture in universe)
                 {
                     //Find the prefab this fixture is connected to
                     UnityEngine.Object prefab = PrefabUtility.GetCorrespondingObjectFromOriginalSource(fixture.light.gameObject);
                     //If the prefab is in the dictionary...
-                    if(prefabDict.ContainsKey(prefab))
+                    if (prefabDict.ContainsKey(prefab))
                     {
                         //add the current fixture to the list in the struct key of the dictionary
                         prefabDict[prefab].fixtures.Add(fixture);
                     }
                     else //otherwise...
                     {
-                        
                         //Create a new dictionary entry with the prefab origin as the key, and a new struct with the a new base prefab ID
-                        if(prefab == null)
+                        if (prefab == null)
                         {
                             prefabDict.Add(prefab, new FixturePrefabID(0));
                         }
@@ -1082,7 +980,7 @@ namespace VRSL.EditorScripts
 
         private static void SpawnPrefabWithUndo(UnityEngine.Object obj, string undoMessage, bool isFixture, bool isAudioLinkFixture)
         {
-            if(obj != null)
+            if (obj != null)
             {
                 GameObject instance = (GameObject) PrefabUtility.InstantiatePrefab(obj as GameObject);
                 Undo.RegisterCreatedObjectUndo (instance, undoMessage);
@@ -1097,12 +995,11 @@ namespace VRSL.EditorScripts
             
             foreach(DMXListItem fixture in dmxLights)
             {
-                if(!initialize)
+                if (!initialize)
                 {
-                    if(acceptChanges)
+                    if (acceptChanges)
                     {
                         fixture.ApplyChanges();
-                        
                     }
                     else
                     {
@@ -1117,35 +1014,34 @@ namespace VRSL.EditorScripts
             {
                 if (fixture.isLaser)
                 {
-                    if(!initialize)
+                    if (!initialize)
                     {
-                        if(acceptChanges)
+                        if (acceptChanges)
                         {
                             fixture.ApplyChanges(fixture.laser);
-                            
                         }
                         else
                         {
                             fixture.ResetChanges(fixture.laser, closeMenus);
                         }
                     }
+                    
                     fixture.laser._UpdateInstancedProperties(Application.isPlaying);
                 }
                 else
                 {
                     if (!initialize)
                     {
-                        if(acceptChanges)
+                        if (acceptChanges)
                         {
                             fixture.ApplyChanges(fixture.light);
-                            
                         }
                         else
                         {
                             fixture.ResetChanges(fixture.light, closeMenus);
                         }
                     }
-                        
+                    
                     fixture.light._UpdateInstancedProperties(Application.isPlaying);
                 }
             }
@@ -1161,34 +1057,25 @@ namespace VRSL.EditorScripts
             return new GUIContent(label, tooltip);
         }
          
-        private static String ToggleText(bool enable, string text)
+        private static string ToggleText(bool enable, string text)
         {
-            if(enable)
+            if (enable)
             {
                 return text + ": <b><i>ENABLED</i></b>"; 
             }
-            else
-            {
-                return text + ": <b><i>DISABLED</i></b>"; 
-            }
+
+            return text + ": <b><i>DISABLED</i></b>";
         } 
         
-        private void GuiLine( int iHeight = 1 )
+        private static void GuiLine( int iHeight = 1 )
         {
-            try
-            {
-                //GUIStyle g = GUIStyle.none;
-                //g.fixedHeight = 6;
-                Rect rect = EditorGUILayout.GetControlRect(false, iHeight);
+            //GUIStyle g = GUIStyle.none;
+            //g.fixedHeight = 6;
+            Rect rect = EditorGUILayout.GetControlRect(false, iHeight);
 
-                rect.height = iHeight;
+            rect.height = iHeight;
 
-                EditorGUI.DrawRect(rect, new Color ( 0.5f,0.5f,0.5f, 1 ) );
-            }
-            catch(Exception e)
-            {
-                Debug.LogException(e);
-            }
+            EditorGUI.DrawRect(rect, new Color ( 0.5f,0.5f,0.5f, 1 ) );
         }
         
         private void DrawProperties(SerializedProperty prop, bool drawChildren )
@@ -1196,7 +1083,7 @@ namespace VRSL.EditorScripts
             string lastPropPath = string.Empty;
             foreach(SerializedProperty p in prop)
             {
-                if(p.isArray && p.propertyType == SerializedPropertyType.Generic)
+                if (p.isArray && p.propertyType == SerializedPropertyType.Generic)
                 {
                     EditorGUI.indentLevel++;
                     DrawProperties(p, drawChildren);
@@ -1204,54 +1091,52 @@ namespace VRSL.EditorScripts
                 }
                 else
                 {
-                    if( !string.IsNullOrEmpty(lastPropPath) && p.propertyPath.Contains(lastPropPath))
-                    {
-                        continue;
-                    } 
+                    if (!string.IsNullOrEmpty(lastPropPath) && p.propertyPath.Contains(lastPropPath)) continue;
+                    
                     lastPropPath = p.propertyPath;
                     EditorGUILayout.PropertyField(p, drawChildren);
                 }
             }
         } 
         
-        private void CopyPasteFunctionAudioLinkNoBandLaser(AudioLinkListItem copyTofixture, AudioLinkListItem copyFromfixture)
+        private void CopyPasteFunctionAudioLinkNoBandLaser(AudioLinkListItem copyToFixture, AudioLinkListItem copyFromFixture)
         {
-            if(panel == null) return;
+            if (panel == null) return;
             
-            if(copyTofixture.laser != null)
+            if (copyToFixture.laser != null)
             {
-                copyTofixture.P_coneWidth = copyFromfixture.P_coneWidth;
-                copyTofixture.P_coneFlatness = copyFromfixture.P_coneFlatness;
-                copyTofixture.P_coneXRotation = copyFromfixture.P_coneXRotation;
-                copyTofixture.P_coneYRotation = copyFromfixture.P_coneYRotation;
-                copyTofixture.P_coneZRotation = copyFromfixture.P_coneZRotation;
-                copyTofixture.P_laserCount = copyFromfixture.P_laserCount;
-                copyTofixture.P_laserScroll = copyFromfixture.P_laserScroll;
-                copyTofixture.P_laserThickness = copyFromfixture.P_laserThickness;
+                copyToFixture.P_coneWidth = copyFromFixture.P_coneWidth;
+                copyToFixture.P_coneFlatness = copyFromFixture.P_coneFlatness;
+                copyToFixture.P_coneXRotation = copyFromFixture.P_coneXRotation;
+                copyToFixture.P_coneYRotation = copyFromFixture.P_coneYRotation;
+                copyToFixture.P_coneZRotation = copyFromFixture.P_coneZRotation;
+                copyToFixture.P_laserCount = copyFromFixture.P_laserCount;
+                copyToFixture.P_laserScroll = copyFromFixture.P_laserScroll;
+                copyToFixture.P_laserThickness = copyFromFixture.P_laserThickness;
             }
-            // copyTofixture.P_band = copyFromfixture.P_band;
-            copyTofixture.P_coneLength = copyFromfixture.P_coneLength;
-            // copyTofixture.P_coneWidth = copyFromfixture.P_coneWidth;
-            // copyTofixture.P_enableAutoSpin = copyFromfixture.P_enableAutoSpin;
-            copyTofixture.P_bandMultiplier = copyFromfixture.P_bandMultiplier;
-            copyTofixture.P_finalIntensity = copyFromfixture.P_finalIntensity;
-            copyTofixture.P_globalIntensity = copyFromfixture.P_globalIntensity;
-            // copyTofixture.P_coneFlatness = copyFromfixture.P_coneFlatness;
-            // copyTofixture.P_coneXRotation = copyFromfixture.P_coneXRotation;
-            // copyTofixture.P_coneYRotation = copyFromfixture.P_coneYRotation;
-            //copyTofixture.P_coneZRotation = copyFromfixture.P_coneZRotation;
-            copyTofixture.P_lightColorTint = copyFromfixture.P_lightColorTint;
-            // copyTofixture.P_maxConeLength = copyFromfixture.P_maxConeLength;
-            //copyTofixture.P_delay = copyFromfixture.P_delay;
-            copyTofixture.P_enableAudioLink = copyFromfixture.P_enableAudioLink;
-            copyTofixture.P_enableColorChord = copyFromfixture.P_enableColorChord;
+            //copyTofixture.P_band = copyFromfixture.P_band;
+            copyToFixture.P_coneLength = copyFromFixture.P_coneLength;
+            //copyTofixture.P_coneWidth = copyFromfixture.P_coneWidth;
             //copyTofixture.P_enableAutoSpin = copyFromfixture.P_enableAutoSpin;
-            //  copyTofixture.P_selectGOBO = copyFromfixture.P_selectGOBO;
-            // copyTofixture.P_laserCount = copyFromfixture.P_laserCount;
-            //  copyTofixture.P_laserScroll = copyFromfixture.P_laserScroll;
-            //  copyTofixture.P_laserThickness = copyFromfixture.P_laserThickness;
-            copyTofixture.P_textureSamplingCoordinates = copyFromfixture.P_textureSamplingCoordinates;
-            copyTofixture.P_themeColorTarget = copyFromfixture.P_themeColorTarget;
+            copyToFixture.P_bandMultiplier = copyFromFixture.P_bandMultiplier;
+            copyToFixture.P_finalIntensity = copyFromFixture.P_finalIntensity;
+            copyToFixture.P_globalIntensity = copyFromFixture.P_globalIntensity;
+            //copyTofixture.P_coneFlatness = copyFromfixture.P_coneFlatness;
+            //copyTofixture.P_coneXRotation = copyFromfixture.P_coneXRotation;
+            //copyTofixture.P_coneYRotation = copyFromfixture.P_coneYRotation;
+            //copyTofixture.P_coneZRotation = copyFromfixture.P_coneZRotation;
+            copyToFixture.P_lightColorTint = copyFromFixture.P_lightColorTint;
+            //copyTofixture.P_maxConeLength = copyFromfixture.P_maxConeLength;
+            //copyTofixture.P_delay = copyFromfixture.P_delay;
+            copyToFixture.P_enableAudioLink = copyFromFixture.P_enableAudioLink;
+            copyToFixture.P_enableColorChord = copyFromFixture.P_enableColorChord;
+            //copyTofixture.P_enableAutoSpin = copyFromfixture.P_enableAutoSpin;
+            //copyTofixture.P_selectGOBO = copyFromfixture.P_selectGOBO;
+            //copyTofixture.P_laserCount = copyFromfixture.P_laserCount;
+            //copyTofixture.P_laserScroll = copyFromfixture.P_laserScroll;
+            //copyTofixture.P_laserThickness = copyFromfixture.P_laserThickness;
+            copyToFixture.P_textureSamplingCoordinates = copyFromFixture.P_textureSamplingCoordinates;
+            copyToFixture.P_themeColorTarget = copyFromFixture.P_themeColorTarget;
             //copyTofixture.P_spinSpeed = copyFromfixture.P_spinSpeed;
             Debug.Log($"{Prefix}: Applying Changes!");
             ApplyChangesToFixtures(true, false, false);
@@ -1261,9 +1146,9 @@ namespace VRSL.EditorScripts
         
         private void CopyPasteFunctionAudioLinkNoBandFixture(AudioLinkListItem copyTofixture, AudioLinkListItem copyFromfixture)
         {
-            if(panel == null) return;
+            if (panel == null) return;
             
-            if(copyTofixture.light != null)
+            if (copyTofixture.light != null)
             {
                 copyTofixture.P_coneWidth = copyFromfixture.P_coneWidth;
                 copyTofixture.P_coneLength = copyFromfixture.P_coneLength;
@@ -1272,17 +1157,17 @@ namespace VRSL.EditorScripts
                 copyTofixture.P_selectGOBO = copyFromfixture.P_selectGOBO;
                 copyTofixture.P_spinSpeed = copyFromfixture.P_spinSpeed;
             }
-            // copyTofixture.P_band = copyFromfixture.P_band;
+            //copyTofixture.P_band = copyFromfixture.P_band;
 
 
-            // copyTofixture.P_enableAutoSpin = copyFromfixture.P_enableAutoSpin;
+            //copyTofixture.P_enableAutoSpin = copyFromfixture.P_enableAutoSpin;
             copyTofixture.P_bandMultiplier = copyFromfixture.P_bandMultiplier;
             copyTofixture.P_finalIntensity = copyFromfixture.P_finalIntensity;
             copyTofixture.P_globalIntensity = copyFromfixture.P_globalIntensity;
-            // copyTofixture.P_coneFlatness = copyFromfixture.P_coneFlatness;
+            //copyTofixture.P_coneFlatness = copyFromfixture.P_coneFlatness;
             //copyTofixture.P_coneXRotation = copyFromfixture.P_coneXRotation;
-            // copyTofixture.P_coneYRotation = copyFromfixture.P_coneYRotation;
-            // copyTofixture.P_coneZRotation = copyFromfixture.P_coneZRotation;
+            //copyTofixture.P_coneYRotation = copyFromfixture.P_coneYRotation;
+            //copyTofixture.P_coneZRotation = copyFromfixture.P_coneZRotation;
             copyTofixture.P_lightColorTint = copyFromfixture.P_lightColorTint;
 
             //copyTofixture.P_delay = copyFromfixture.P_delay;
@@ -1290,8 +1175,8 @@ namespace VRSL.EditorScripts
             copyTofixture.P_enableColorChord = copyFromfixture.P_enableColorChord;
 
             //copyTofixture.P_laserCount = copyFromfixture.P_laserCount;
-            // copyTofixture.P_laserScroll = copyFromfixture.P_laserScroll;
-            // copyTofixture.P_laserThickness = copyFromfixture.P_laserThickness;
+            //copyTofixture.P_laserScroll = copyFromfixture.P_laserScroll;
+            //copyTofixture.P_laserThickness = copyFromfixture.P_laserThickness;
             copyTofixture.P_textureSamplingCoordinates = copyFromfixture.P_textureSamplingCoordinates;
             copyTofixture.P_themeColorTarget = copyFromfixture.P_themeColorTarget;
 
@@ -1303,9 +1188,9 @@ namespace VRSL.EditorScripts
         
         private void CopyPasteFunctionAudioLinkLaser(AudioLinkListItem copyTofixture, AudioLinkListItem copyFromfixture)
         {
-            if(panel == null) return;
+            if (panel == null) return;
             
-            if(copyTofixture.laser != null)
+            if (copyTofixture.laser != null)
             {
                 copyTofixture.P_coneWidth = copyFromfixture.P_coneWidth;
                 copyTofixture.P_coneFlatness = copyFromfixture.P_coneFlatness;
@@ -1319,13 +1204,13 @@ namespace VRSL.EditorScripts
             copyTofixture.P_band = copyFromfixture.P_band;
             copyTofixture.P_coneLength = copyFromfixture.P_coneLength;
 
-            // copyTofixture.P_enableAutoSpin = copyFromfixture.P_enableAutoSpin;
+            //copyTofixture.P_enableAutoSpin = copyFromfixture.P_enableAutoSpin;
             copyTofixture.P_bandMultiplier = copyFromfixture.P_bandMultiplier;
             copyTofixture.P_finalIntensity = copyFromfixture.P_finalIntensity;
             copyTofixture.P_globalIntensity = copyFromfixture.P_globalIntensity;
 
             copyTofixture.P_lightColorTint = copyFromfixture.P_lightColorTint;
-            // copyTofixture.P_maxConeLength = copyFromfixture.P_maxConeLength;
+            //copyTofixture.P_maxConeLength = copyFromfixture.P_maxConeLength;
             copyTofixture.P_delay = copyFromfixture.P_delay;
             copyTofixture.P_enableAudioLink = copyFromfixture.P_enableAudioLink;
             copyTofixture.P_enableColorChord = copyFromfixture.P_enableColorChord;
@@ -1343,11 +1228,9 @@ namespace VRSL.EditorScripts
         
         private void CopyPasteFunctionAudioLinkFixture(AudioLinkListItem copyTofixture, AudioLinkListItem copyFromfixture)
         {
-            if(panel == null)
-            {
-                return;
-            }
-            if(copyTofixture.light != null)
+            if (panel == null) return;
+            
+            if (copyTofixture.light != null)
             {
                 copyTofixture.P_coneWidth = copyFromfixture.P_coneWidth;
                 copyTofixture.P_coneLength = copyFromfixture.P_coneLength;
@@ -1356,30 +1239,31 @@ namespace VRSL.EditorScripts
                 copyTofixture.P_selectGOBO = copyFromfixture.P_selectGOBO;
                 copyTofixture.P_spinSpeed = copyFromfixture.P_spinSpeed;
             }
+            
             copyTofixture.P_band = copyFromfixture.P_band;
-          //  copyTofixture.P_coneLength = copyFromfixture.P_coneLength;
-          //  copyTofixture.P_coneWidth = copyFromfixture.P_coneWidth;
-          //  copyTofixture.P_enableAutoSpin = copyFromfixture.P_enableAutoSpin;
+            //copyTofixture.P_coneLength = copyFromfixture.P_coneLength;
+            //copyTofixture.P_coneWidth = copyFromfixture.P_coneWidth;
+            //copyTofixture.P_enableAutoSpin = copyFromfixture.P_enableAutoSpin;
             copyTofixture.P_bandMultiplier = copyFromfixture.P_bandMultiplier;
             copyTofixture.P_finalIntensity = copyFromfixture.P_finalIntensity;
             copyTofixture.P_globalIntensity = copyFromfixture.P_globalIntensity;
-           // copyTofixture.P_coneFlatness = copyFromfixture.P_coneFlatness;
-           // copyTofixture.P_coneXRotation = copyFromfixture.P_coneXRotation;
+            //copyTofixture.P_coneFlatness = copyFromfixture.P_coneFlatness;
+            //copyTofixture.P_coneXRotation = copyFromfixture.P_coneXRotation;
             //copyTofixture.P_coneYRotation = copyFromfixture.P_coneYRotation;
-           // copyTofixture.P_coneZRotation = copyFromfixture.P_coneZRotation;
+            //copyTofixture.P_coneZRotation = copyFromfixture.P_coneZRotation;
             copyTofixture.P_lightColorTint = copyFromfixture.P_lightColorTint;
-           // copyTofixture.P_maxConeLength = copyFromfixture.P_maxConeLength;
-           // copyTofixture.P_delay = copyFromfixture.P_delay;
+            //copyTofixture.P_maxConeLength = copyFromfixture.P_maxConeLength;
+            //copyTofixture.P_delay = copyFromfixture.P_delay;
             copyTofixture.P_enableAudioLink = copyFromfixture.P_enableAudioLink;
             copyTofixture.P_enableColorChord = copyFromfixture.P_enableColorChord;
-           // copyTofixture.P_enableAutoSpin = copyFromfixture.P_enableAutoSpin;
-           // copyTofixture.P_selectGOBO = copyFromfixture.P_selectGOBO;
-         //   copyTofixture.P_laserCount = copyFromfixture.P_laserCount;
+            //copyTofixture.P_enableAutoSpin = copyFromfixture.P_enableAutoSpin;
+            //copyTofixture.P_selectGOBO = copyFromfixture.P_selectGOBO;
+            //copyTofixture.P_laserCount = copyFromfixture.P_laserCount;
             //copyTofixture.P_laserScroll = copyFromfixture.P_laserScroll;
-           // copyTofixture.P_laserThickness = copyFromfixture.P_laserThickness;
+            //copyTofixture.P_laserThickness = copyFromfixture.P_laserThickness;
             copyTofixture.P_textureSamplingCoordinates = copyFromfixture.P_textureSamplingCoordinates;
             copyTofixture.P_themeColorTarget = copyFromfixture.P_themeColorTarget;
-           // copyTofixture.P_spinSpeed = copyFromfixture.P_spinSpeed;
+            //copyTofixture.P_spinSpeed = copyFromfixture.P_spinSpeed;
             Debug.Log($"{Prefix}: Applying Changes!");
             ApplyChangesToFixtures(true, false, false);
             ResetItems(false);
@@ -1388,10 +1272,8 @@ namespace VRSL.EditorScripts
 
         private void CopyPasteFunction(DMXListItem copyTofixture, DMXListItem copyFromfixture)
         {
-            if(panel == null)
-            {
-                return;
-            }
+            if (panel == null) return;
+            
             copyTofixture.P_enableDMXChannels = copyFromfixture.P_enableDMXChannels;
             copyTofixture.P_coneLength = copyFromfixture.P_coneLength;
             copyTofixture.P_coneWidth = copyFromfixture.P_coneWidth;
@@ -1530,7 +1412,7 @@ namespace VRSL.EditorScripts
             string six_h_path, six_v_path, six_l_path;
             string multibar_h_path, multibar_v_path, multibar_l_path;
             
-            if(legacyFixtures)
+            if (legacyFixtures)
             {
                 blind_h_path = AssetDatabase.GUIDToAssetPath("e9dde3e86ccb8ca4bb4ecbe35a6fa7b1");
                 blind_v_path = AssetDatabase.GUIDToAssetPath("d7a8bacd5310e8e499962549ef931c57");
@@ -1580,7 +1462,6 @@ namespace VRSL.EditorScripts
                 multibar_h_path = AssetDatabase.GUIDToAssetPath("c19e8fd46b4abdf49bb7b6cdc62acdde");
                 multibar_v_path = AssetDatabase.GUIDToAssetPath("b8873da88b401dd4ab93b061c5ddf750");
                 multibar_l_path = AssetDatabase.GUIDToAssetPath("dd68d30b9f0b34442aac2fb4540ae553");
-
             }
 
             string flash_h_path = AssetDatabase.GUIDToAssetPath("6d00d693f1608ab49ad08d18dbe1fa02");
@@ -1685,7 +1566,7 @@ namespace VRSL.EditorScripts
                     break;
             }
 
-            if(hasDMXGI)
+            if (hasDMXGI)
             {
                 var dmxGIloadSuccessful = true;
                 
@@ -1752,7 +1633,7 @@ namespace VRSL.EditorScripts
                     Debug.LogError("Could not load fixture prefab!");
                 }
                 
-                if(useGIPrefabs && dmxGIloadSuccessful)
+                if (useGIPrefabs && dmxGIloadSuccessful)
                 {
                     spotlight_h = gi_spotlight_h;
                     spotlight_v = gi_spotlight_v;
@@ -1786,7 +1667,7 @@ namespace VRSL.EditorScripts
         public void CreateMaterialGUI(Material material)
         {
             //material = AssetDatabase.LoadAssetAtPath<Material>("Assets/Material.mat");
-            // if(material == null)
+            // if (material == null)
             // {
             //     Debug.Log("Material is empty!");
             // }
@@ -1799,7 +1680,7 @@ namespace VRSL.EditorScripts
                 DestroyImmediate(_materialEditor);
             }
             _materialEditor = (MaterialEditor)Editor.CreateEditor(material);
-            // if(_materialEditor != e)
+            // if (_materialEditor != e)
             // {
             //   //  DestroyImmediate (_materialEditor);
             //     _materialEditor = e;
@@ -1816,7 +1697,7 @@ namespace VRSL.EditorScripts
 
                     // bool isDefaultMaterial = false;
 
-                    // if(material != null)
+                    // if (material != null)
                     // {
                     //     isDefaultMaterial = !AssetDatabase.GetAssetPath (material).StartsWith ("Assets");
                     // }
@@ -1849,7 +1730,7 @@ namespace VRSL.EditorScripts
             DrawLogo();
             VRSLStyles.ShurikenHeaderCentered($"UnityEditor: {Application.unityVersion}, {DisplayVersionText.Replace("{0}", _package.version)}");
 
-            if(Application.isPlaying)
+            if (Application.isPlaying)
             {
                 //CheckForDesktopScreen();
                 GUILayout.Label("Control Panel Disabled while Editor is playing!", WarningLabel());
@@ -1876,7 +1757,7 @@ namespace VRSL.EditorScripts
                 so.FindProperty("_volumetricNoise").boolValue = EditorGUILayout.ToggleLeft(Label("Use Volumetric Noise (Recommended: Enable on PC and Disable on Quest)", "Disables both 3D and 2D noise effects on all volumetric VRSL shaders in this scene at the shader level. Disable this for more performance if you do not care for the noise effect. Disabling this is highly recommend for quest."),panel.VolumetricNoise);
                 EditorGUI.indentLevel--;
                 so.ApplyModifiedProperties();
-                if(so.FindProperty("_requireDepthLight").boolValue != lastDepthLightRequirement 
+                if (so.FindProperty("_requireDepthLight").boolValue != lastDepthLightRequirement 
                    || so.FindProperty("_volumetricNoise").boolValue != lastVolumetricNoiseToggle)
                 {
     #if UDONSHARP
@@ -1902,7 +1783,7 @@ namespace VRSL.EditorScripts
             {
                 if (panel.RequireDepthLight)
                 {
-                    EditorGUILayout.ObjectField(Label("Current Depth Light", "The main depth enabled directioanl light in the scene. This ensures that the PC quality lighting effects are working properly."),depthLight, depthLight.GetType(), true);
+                    EditorGUILayout.ObjectField(Label("Current Depth Light", "The main depth enabled directional light in the scene. This ensures that the PC quality lighting effects are working properly."),depthLight, depthLight.GetType(), true);
                 }
             }
             EditorGUI.EndDisabledGroup();
@@ -1916,7 +1797,7 @@ namespace VRSL.EditorScripts
                     if (GUILayout.Button(Label("Spawn Depth Light Prefab!", "Spawn the VRSL depth light prefab! A directional light that emits no light/shadows, but still enables the camera's depth texture for the scene.")))
                     {
                         Debug.Log($"{Prefix}: Spawning Depth Light Prefab...");
-                        if(LoadPrefabs())
+                        if (LoadPrefabs())
                             SpawnPrefabWithUndo(directionalLightPrefab, "Spawn Directional Light", false, false);
                             //Selection.SetActiveObjectWithContext(PrefabUtility.InstantiatePrefab(directionalLightPrefab as GameObject) ,null);
                         Repaint();
@@ -1967,7 +1848,7 @@ namespace VRSL.EditorScripts
                 #pragma warning restore 0618 //suppressing obsoletion warnings
     #endif
                 
-                if(mainOptionsFoldout)
+                if (mainOptionsFoldout)
                 {
                     EditorGUILayout.BeginVertical("box");
                     EditorGUI.BeginDisabledGroup(!panel.isUsingDMX);
@@ -1980,7 +1861,7 @@ namespace VRSL.EditorScripts
                     SetRangeButton(180f, true);
                     SetRangeButton(360f, true);
                     SetRangeButton(540f, true);
-                    if(GUILayout.Button(Label("Apply To All Fixtures (Pan)", "Click to apply the displayed pan range to all fixtures in the scene!"), GUILayout.MaxWidth(170f)))
+                    if (GUILayout.Button(Label("Apply To All Fixtures (Pan)", "Click to apply the displayed pan range to all fixtures in the scene!"), GUILayout.MaxWidth(170f)))
                     {
                         MassApplyPTRange(true);
                         Debug.Log($"{Prefix}: Updating Tilt Range of All Fixtures and Applying Changes!");
@@ -1996,7 +1877,7 @@ namespace VRSL.EditorScripts
                     SetRangeButton(-180f, false);
                     SetRangeButton(-250f, false);
                     SetRangeButton(-270f, false);
-                    if(GUILayout.Button(Label("Apply To All Fixtures (Tilt)", "Click to apply the displayed tilt range to all fixtures in the scene!"), GUILayout.MaxWidth(170f)))
+                    if (GUILayout.Button(Label("Apply To All Fixtures (Tilt)", "Click to apply the displayed tilt range to all fixtures in the scene!"), GUILayout.MaxWidth(170f)))
                     {
                         MassApplyPTRange(false);
                         Debug.Log($"{Prefix}: Updating Tilt Range of All Fixtures and Applying Changes!");
@@ -2010,7 +1891,7 @@ namespace VRSL.EditorScripts
                     EditorGUI.EndDisabledGroup();
                     EditorGUI.BeginDisabledGroup(!panel.isUsingDMX);      
                     EditorGUILayout.BeginHorizontal("box");
-                    if(GUILayout.Button(Label("Auto Assign Fixture IDs.", "Automatically assigns fixture IDs to all fixtures in the scene based on what prefab they're linked to. If they are not linked to a prefab, their fixture ID will starts with a 0 in the hundreds place."), GUILayout.MaxWidth(170f)))
+                    if (GUILayout.Button(Label("Auto Assign Fixture IDs.", "Automatically assigns fixture IDs to all fixtures in the scene based on what prefab they're linked to. If they are not linked to a prefab, their fixture ID will starts with a 0 in the hundreds place."), GUILayout.MaxWidth(170f)))
                     {
                         MassApplyIDs();
                         Debug.Log($"{Prefix}: Auto assigning Fixture IDs!");
@@ -2022,9 +1903,9 @@ namespace VRSL.EditorScripts
                     EditorGUI.EndDisabledGroup();
                     EditorGUILayout.LabelField("", GUILayout.Width(50f));
                     soptr.FindProperty("volumetricMeshQuality").intValue = EditorGUILayout.IntPopup(panel.volumetricMeshQuality, volumetricMeshQualityNames, volumetricMeshQualityValues, GUILayout.MaxWidth(100f));
-                    if(GUILayout.Button(Label("Set Volumetric Mesh Quality", "Changes out the volumetric mesh for each fixture in the scene to a either a high, medium, or low poly mesh."), GUILayout.MaxWidth(170f)))
+                    if (GUILayout.Button(Label("Set Volumetric Mesh Quality", "Changes out the volumetric mesh for each fixture in the scene to a either a high, medium, or low poly mesh."), GUILayout.MaxWidth(170f)))
                     {
-                        if(settings)
+                        if (settings)
                         {
                             Debug.Log("Setting all volumetric meshes to: " + volumetricMeshQualityNames[panel.volumetricMeshQuality]);
                             SetVolumetricMeshes(settings.GetSpotLightMesh(panel.volumetricMeshQuality), settings.GetWashLightMesh(panel.volumetricMeshQuality), settings.GetAudioLinkSpotLightMesh(panel.volumetricMeshQuality), settings.GetAudioLinkWashLightMesh(panel.volumetricMeshQuality));
@@ -2038,6 +1919,7 @@ namespace VRSL.EditorScripts
                     EditorGUILayout.EndHorizontal();
                     EditorGUI.BeginDisabledGroup(!panel.isUsingDMX); 
                     EditorGUILayout.BeginVertical("box"); 
+                    // todo: replace this with new fixture manager
                     var fixtureDefGUID = so.FindProperty(nameof(panel.fixtureDefGUID)).stringValue;
                     var fixDefAsset = (VRSL_FixtureDefinitions) EditorGUILayout.ObjectField("DMX Fixture Definitions", AssetDatabase.LoadAssetAtPath(AssetDatabase.GUIDToAssetPath(fixtureDefGUID), typeof(VRSL_FixtureDefinitions)), typeof(VRSL_FixtureDefinitions), false, GUILayout.Width(400f));
                     so.FindProperty(nameof(panel.fixtureDefGUID)).stringValue = AssetDatabase.AssetPathToGUID(AssetDatabase.GetAssetPath(fixDefAsset));
@@ -2057,7 +1939,7 @@ namespace VRSL.EditorScripts
                     EditorGUI.EndDisabledGroup();
                     EditorGUILayout.EndVertical();
 
-                    if(fixtureDefGUID != so.FindProperty(nameof(panel.fixtureDefGUID)).stringValue)
+                    if (fixtureDefGUID != so.FindProperty(nameof(panel.fixtureDefGUID)).stringValue)
                     {
                         var editors = (VRStageLighting_DMX_Static_Editor[])Resources.FindObjectsOfTypeAll(typeof(VRStageLighting_DMX_Static_Editor));
                         if (editors.Length > 0)
@@ -2089,36 +1971,36 @@ namespace VRSL.EditorScripts
                     string stencil = stencilFoldout ? "Hide Stencil Masks" : "Show Stencil Masks";
                     stencilFoldout = EditorGUILayout.BeginFoldoutHeaderGroup(stencilFoldout,Label(stencil, "Show/Hide VRSL Stencil Mask Prefab Spawners. " + stencilDef));
                     EditorGUILayout.EndFoldoutHeaderGroup();
-                    if(stencilFoldout)
+                    if (stencilFoldout)
                     {
                         EditorGUILayout.BeginHorizontal("box");
                         float stencilMaxWidth = 100f;
 
-                        if(GUILayout.Button(Label("Cube", "Spawn a cube stencil mask. " + stencilDef), GUILayout.MaxWidth(stencilMaxWidth)))
+                        if (GUILayout.Button(Label("Cube", "Spawn a cube stencil mask. " + stencilDef), GUILayout.MaxWidth(stencilMaxWidth)))
                         {
                             Debug.Log($"{Prefix}: Spawning Cube Stencil Mask");
-                            if(LoadPrefabs())
+                            if (LoadPrefabs())
                                 SpawnPrefabWithUndo(cubeMask, "Spawn VRSL Cube Stencil Mask", false, false);
                             Repaint();
                         }
-                        if(GUILayout.Button(Label("Sphere", "Spawn a sphere stencil mask. " + stencilDef), GUILayout.MaxWidth(stencilMaxWidth)))
+                        if (GUILayout.Button(Label("Sphere", "Spawn a sphere stencil mask. " + stencilDef), GUILayout.MaxWidth(stencilMaxWidth)))
                         {
                             Debug.Log($"{Prefix}: Spawning Sphere Stencil Mask");
-                            if(LoadPrefabs())
+                            if (LoadPrefabs())
                                 SpawnPrefabWithUndo(sphereMask, "Spawn VRSL Sphere Stencil Mask", false, false);
                             Repaint();
                         }
-                        if(GUILayout.Button(Label("Cylinder", "Spawn a cylinder stencil mask. " + stencilDef), GUILayout.MaxWidth(stencilMaxWidth)))
+                        if (GUILayout.Button(Label("Cylinder", "Spawn a cylinder stencil mask. " + stencilDef), GUILayout.MaxWidth(stencilMaxWidth)))
                         {
                             Debug.Log($"{Prefix}: Spawning Cylinder Stencil Mask");
-                            if(LoadPrefabs())
+                            if (LoadPrefabs())
                                 SpawnPrefabWithUndo(cylinderMask, "Spawn VRSL Cylinder Stencil Mask", false, false);
                             Repaint();
                         }
-                        if(GUILayout.Button(Label("Capusle", "Spawn a capsule stencil mask. " + stencilDef), GUILayout.MaxWidth(stencilMaxWidth)))
+                        if (GUILayout.Button(Label("Capsule", "Spawn a capsule stencil mask. " + stencilDef), GUILayout.MaxWidth(stencilMaxWidth)))
                         {
                             Debug.Log($"{Prefix}: Spawning Capsule Stencil Mask");
-                            if(LoadPrefabs())
+                            if (LoadPrefabs())
                                 SpawnPrefabWithUndo(capsuleMask, "Spawn VRSL Capsule Stencil Mask", false, false);
                             Repaint();
                         }
@@ -2126,128 +2008,128 @@ namespace VRSL.EditorScripts
                         EditorGUILayout.EndHorizontal();
                     }
 
-                EditorGUILayout.Space(4);
-                string matEditorPrefix = showMaterialEditor ? "Hide " : "Show ";
-                showMaterialEditor = EditorGUILayout.BeginFoldoutHeaderGroup(showMaterialEditor,Label(matEditorPrefix + "CRT Material Editor", "Show/Hide VRSL CRT Material Editors. "));
-                EditorGUILayout.EndFoldoutHeaderGroup();
-                if(showMaterialEditor)
-                {
                     EditorGUILayout.Space(4);
-                    EditorGUILayout.BeginVertical("box");
-                    EditorGUI.indentLevel++;
-                    EditorGUILayout.PrefixLabel("Select A Custom Render Texture",followingStyle: "Popup", labelStyle: LongLabel(-10));
-                    materialChooser = EditorGUILayout.Popup(materialChooser,materialChooserList, GUILayout.MaxWidth(350f));
-                    switch(so.FindProperty("DMXMode").intValue)
+                    string matEditorPrefix = showMaterialEditor ? "Hide " : "Show ";
+                    showMaterialEditor = EditorGUILayout.BeginFoldoutHeaderGroup(showMaterialEditor,Label(matEditorPrefix + "CRT Material Editor", "Show/Hide VRSL CRT Material Editors. "));
+                    EditorGUILayout.EndFoldoutHeaderGroup();
+                    if (showMaterialEditor)
                     {
-                        default:
-                            switch(materialChooser)
-                            {
-                                case 1:
-                                    EditorGUILayout.BeginVertical();
-                                    CreateMaterialGUI(dmx_H_CRT_Color_Mat);
-                                    EditorGUILayout.EndVertical();
-                                    break;
-                                case 2:
-                                    EditorGUILayout.BeginVertical();
-                                    CreateMaterialGUI(dmx_H_CRT_Mvmt_Mat);
-                                    EditorGUILayout.EndVertical();
-                                    break;
-                                case 3:
-                                    EditorGUILayout.BeginVertical();
-                                    CreateMaterialGUI(dmx_H_CRT_Spin_Mat);
-                                    EditorGUILayout.EndVertical();
-                                    break;
-                                case 4:
-                                    EditorGUILayout.BeginVertical();
-                                    CreateMaterialGUI(dmx_H_CRT_StrobeTime_Mat);
-                                    EditorGUILayout.EndVertical();
-                                    break;
-                                case 5:
-                                    EditorGUILayout.BeginVertical();
-                                    CreateMaterialGUI(dmx_H_CRT_StrobeOut_Mat);
-                                    EditorGUILayout.EndVertical();
-                                    break;      
-                                case 6:
-                                    EditorGUILayout.BeginVertical();
-                                    CreateMaterialGUI(audiolink_CRT_InterpolationMat);
-                                    EditorGUILayout.EndVertical();
-                                    break;                                                           
-                            }
-                            break;
-                        case 1:
-                            switch(materialChooser)
-                            {
-                                case 1:
-                                    EditorGUILayout.BeginVertical();
-                                    CreateMaterialGUI(dmx_V_CRT_Color_Mat);
-                                    EditorGUILayout.EndVertical();
-                                    break;
-                                case 2:
-                                    EditorGUILayout.BeginVertical();
-                                    CreateMaterialGUI(dmx_V_CRT_Mvmt_Mat);
-                                    EditorGUILayout.EndVertical();
-                                    break;
-                                case 3:
-                                    EditorGUILayout.BeginVertical();
-                                    CreateMaterialGUI(dmx_V_CRT_Spin_Mat);
-                                    EditorGUILayout.EndVertical();
-                                    break;
-                                case 4:
-                                    EditorGUILayout.BeginVertical();
-                                    CreateMaterialGUI(dmx_V_CRT_StrobeTime_Mat);
-                                    EditorGUILayout.EndVertical();
-                                    break;
-                                case 5:
-                                    EditorGUILayout.BeginVertical();
-                                    CreateMaterialGUI(dmx_V_CRT_StrobeOut_Mat);
-                                    EditorGUILayout.EndVertical();
-                                    break;      
-                                case 6:
-                                    EditorGUILayout.BeginVertical();
-                                    CreateMaterialGUI(audiolink_CRT_InterpolationMat);
-                                    EditorGUILayout.EndVertical();
-                                    break;                                                           
-                            }
-                            break;
-                        case 2:
-                            switch(materialChooser)
-                            {
-                                case 1:
-                                    EditorGUILayout.BeginVertical();
-                                    CreateMaterialGUI(dmx_L_CRT_Color_Mat);
-                                    EditorGUILayout.EndVertical();
-                                    break;
-                                case 2:
-                                    EditorGUILayout.BeginVertical();
-                                    CreateMaterialGUI(dmx_L_CRT_Mvmt_Mat);
-                                    EditorGUILayout.EndVertical();
-                                    break;
-                                case 3:
-                                    EditorGUILayout.BeginVertical();
-                                    CreateMaterialGUI(dmx_L_CRT_Spin_Mat);
-                                    EditorGUILayout.EndVertical();
-                                    break;
-                                case 4:
-                                    EditorGUILayout.BeginVertical();
-                                    CreateMaterialGUI(dmx_L_CRT_StrobeTime_Mat);
-                                    EditorGUILayout.EndVertical();
-                                    break;
-                                case 5:
-                                    EditorGUILayout.BeginVertical();
-                                    CreateMaterialGUI(dmx_L_CRT_StrobeOut_Mat);
-                                    EditorGUILayout.EndVertical();
-                                    break;      
-                                case 6:
-                                    EditorGUILayout.BeginVertical();
-                                    CreateMaterialGUI(audiolink_CRT_InterpolationMat);
-                                    EditorGUILayout.EndVertical();
-                                    break;                                                           
-                            }
-                            break;
+                        EditorGUILayout.Space(4);
+                        EditorGUILayout.BeginVertical("box");
+                        EditorGUI.indentLevel++;
+                        EditorGUILayout.PrefixLabel("Select A Custom Render Texture",followingStyle: "Popup", labelStyle: LongLabel(-10));
+                        materialChooser = EditorGUILayout.Popup(materialChooser,materialChooserList, GUILayout.MaxWidth(350f));
+                        switch(so.FindProperty("DMXMode").intValue)
+                        {
+                            default:
+                                switch(materialChooser)
+                                {
+                                    case 1:
+                                        EditorGUILayout.BeginVertical();
+                                        CreateMaterialGUI(dmx_H_CRT_Color_Mat);
+                                        EditorGUILayout.EndVertical();
+                                        break;
+                                    case 2:
+                                        EditorGUILayout.BeginVertical();
+                                        CreateMaterialGUI(dmx_H_CRT_Mvmt_Mat);
+                                        EditorGUILayout.EndVertical();
+                                        break;
+                                    case 3:
+                                        EditorGUILayout.BeginVertical();
+                                        CreateMaterialGUI(dmx_H_CRT_Spin_Mat);
+                                        EditorGUILayout.EndVertical();
+                                        break;
+                                    case 4:
+                                        EditorGUILayout.BeginVertical();
+                                        CreateMaterialGUI(dmx_H_CRT_StrobeTime_Mat);
+                                        EditorGUILayout.EndVertical();
+                                        break;
+                                    case 5:
+                                        EditorGUILayout.BeginVertical();
+                                        CreateMaterialGUI(dmx_H_CRT_StrobeOut_Mat);
+                                        EditorGUILayout.EndVertical();
+                                        break;      
+                                    case 6:
+                                        EditorGUILayout.BeginVertical();
+                                        CreateMaterialGUI(audiolink_CRT_InterpolationMat);
+                                        EditorGUILayout.EndVertical();
+                                        break;                                                           
+                                }
+                                break;
+                            case 1:
+                                switch(materialChooser)
+                                {
+                                    case 1:
+                                        EditorGUILayout.BeginVertical();
+                                        CreateMaterialGUI(dmx_V_CRT_Color_Mat);
+                                        EditorGUILayout.EndVertical();
+                                        break;
+                                    case 2:
+                                        EditorGUILayout.BeginVertical();
+                                        CreateMaterialGUI(dmx_V_CRT_Mvmt_Mat);
+                                        EditorGUILayout.EndVertical();
+                                        break;
+                                    case 3:
+                                        EditorGUILayout.BeginVertical();
+                                        CreateMaterialGUI(dmx_V_CRT_Spin_Mat);
+                                        EditorGUILayout.EndVertical();
+                                        break;
+                                    case 4:
+                                        EditorGUILayout.BeginVertical();
+                                        CreateMaterialGUI(dmx_V_CRT_StrobeTime_Mat);
+                                        EditorGUILayout.EndVertical();
+                                        break;
+                                    case 5:
+                                        EditorGUILayout.BeginVertical();
+                                        CreateMaterialGUI(dmx_V_CRT_StrobeOut_Mat);
+                                        EditorGUILayout.EndVertical();
+                                        break;      
+                                    case 6:
+                                        EditorGUILayout.BeginVertical();
+                                        CreateMaterialGUI(audiolink_CRT_InterpolationMat);
+                                        EditorGUILayout.EndVertical();
+                                        break;                                                           
+                                }
+                                break;
+                            case 2:
+                                switch(materialChooser)
+                                {
+                                    case 1:
+                                        EditorGUILayout.BeginVertical();
+                                        CreateMaterialGUI(dmx_L_CRT_Color_Mat);
+                                        EditorGUILayout.EndVertical();
+                                        break;
+                                    case 2:
+                                        EditorGUILayout.BeginVertical();
+                                        CreateMaterialGUI(dmx_L_CRT_Mvmt_Mat);
+                                        EditorGUILayout.EndVertical();
+                                        break;
+                                    case 3:
+                                        EditorGUILayout.BeginVertical();
+                                        CreateMaterialGUI(dmx_L_CRT_Spin_Mat);
+                                        EditorGUILayout.EndVertical();
+                                        break;
+                                    case 4:
+                                        EditorGUILayout.BeginVertical();
+                                        CreateMaterialGUI(dmx_L_CRT_StrobeTime_Mat);
+                                        EditorGUILayout.EndVertical();
+                                        break;
+                                    case 5:
+                                        EditorGUILayout.BeginVertical();
+                                        CreateMaterialGUI(dmx_L_CRT_StrobeOut_Mat);
+                                        EditorGUILayout.EndVertical();
+                                        break;      
+                                    case 6:
+                                        EditorGUILayout.BeginVertical();
+                                        CreateMaterialGUI(audiolink_CRT_InterpolationMat);
+                                        EditorGUILayout.EndVertical();
+                                        break;                                                           
+                                }
+                                break;
+                        }
+                        EditorGUI.indentLevel--;
+                        EditorGUILayout.EndVertical();
                     }
-                    EditorGUI.indentLevel--;
-                    EditorGUILayout.EndVertical();
-                }
                     
                     EditorGUILayout.EndVertical();
                     //EditorGUILayout.Space();
@@ -2260,41 +2142,40 @@ namespace VRSL.EditorScripts
 
                     //EditorGUILayout.Space();
                     string t = "Show DMX Prefab Spawn Buttons";
-                    if(dmxSpawnsFoldout)
-                        t = "Hide DMX Prefab Spawn Buttons";
+                    if (dmxSpawnsFoldout) t = "Hide DMX Prefab Spawn Buttons";
                     EditorGUILayout.BeginVertical("box", GUILayout.MaxWidth(((position.width/2f)-30f)));
                     dmxSpawnsFoldout = EditorGUILayout.BeginFoldoutHeaderGroup(dmxSpawnsFoldout,Label(t, "Show/Hide DMX Prefab Spawn Buttons!"), Title2Foldout());
                     //EditorGUILayout.BeginVertical("box");
-                    if(dmxSpawnsFoldout)
+                    if (dmxSpawnsFoldout)
                     {
                         EditorGUILayout.BeginVertical("box", GUILayout.MaxWidth(((position.width/2f)-32f)));
                         GUILayout.Label("DMX Screens & Readers", Title4());
 
                         GUILayout.Label("TekOSC To Editor", Title3());
                         EditorGUILayout.BeginHorizontal(GUILayout.MaxWidth((position.width/2f)));
-                        if(GUILayout.Button(Label("Horizontal", "Spawn the horizontal version of the TekOSC DMX Reader! Use this to send DMX to the Unity Editor through OSC without OBS!"), HalfButton()))
+                        if (GUILayout.Button(Label("Horizontal", "Spawn the horizontal version of the TekOSC DMX Reader! Use this to send DMX to the Unity Editor through OSC without OBS!"), HalfButton()))
                         {
                             Debug.Log($"{Prefix}: Spawning Horizontal OSC Grid Reader...");
-                            if(LoadPrefabs())
+                            if (LoadPrefabs())
                                 SpawnPrefabWithUndo(oscGridReaderHorizontalPrefab, "Spawn OSC Grid Reader", false, false);
                             Repaint();
                         }
-                        if(GUILayout.Button(Label("Vertical", "Spawn the vertical version of the TekOSC DMX Reader! Use this to send DMX to the Unity Editor through OSC without OBS!"), HalfButton()))
+                        if (GUILayout.Button(Label("Vertical", "Spawn the vertical version of the TekOSC DMX Reader! Use this to send DMX to the Unity Editor through OSC without OBS!"), HalfButton()))
                         {
                             Debug.Log($"{Prefix}: Spawning Vertical OSC Grid Reader...");
-                            if(LoadPrefabs())
+                            if (LoadPrefabs())
                                 SpawnPrefabWithUndo(oscGridReaderVerticalPrefab, "Spawn OSC Grid Reader", false, false);
                             Repaint();
                         }
                         EditorGUILayout.EndHorizontal();
                         
                         // GUILayout.Label("DMX Reader Screens", Title2());
-                        if(hasDesktop)
+                        if (hasDesktop)
                         {
                             GUILayout.Label("uDesktopDuplication (Desktop To Editor)", Title3());
                             
                             EditorGUILayout.BeginHorizontal(GUILayout.MaxWidth((position.width/2f)));
-                            if(GUILayout.Button(Label("Horizontal", "Spawn the horizontal version of the uDesktop DMX Reader screen! Use this send your DMX stream directly to the Unity Editor by copying your screen!"), HalfButton()))
+                            if (GUILayout.Button(Label("Horizontal", "Spawn the horizontal version of the uDesktop DMX Reader screen! Use this send your DMX stream directly to the Unity Editor by copying your screen!"), HalfButton()))
                             {
                                 Debug.Log($"{Prefix}: Spawning Horizontal Desktop to Editor DMX Screen...");
                                 if (LoadPrefabs())
@@ -2306,7 +2187,7 @@ namespace VRSL.EditorScripts
 
                                 Repaint();
                             }
-                            if(GUILayout.Button(Label("Vertical", "Spawn the vertical version of the uDesktop DMX Reader screen! Use send your DMX stream directly to the Unity Editor by copying your screen!"), HalfButton()))
+                            if (GUILayout.Button(Label("Vertical", "Spawn the vertical version of the uDesktop DMX Reader screen! Use send your DMX stream directly to the Unity Editor by copying your screen!"), HalfButton()))
                             {
                                 Debug.Log($"{Prefix}: Spawning Vertical Desktop to Editor DMX Screen...");
                                 if (LoadPrefabs())
@@ -2318,7 +2199,7 @@ namespace VRSL.EditorScripts
 
                                 Repaint();
                             }
-                            if(GUILayout.Button(Label("Legacy", "Spawn the legacy version of the uDesktop DMX Reader screen! Use send your DMX stream directly to the Unity Editor by copying your screen!"), HalfButton()))
+                            if (GUILayout.Button(Label("Legacy", "Spawn the legacy version of the uDesktop DMX Reader screen! Use send your DMX stream directly to the Unity Editor by copying your screen!"), HalfButton()))
                                 {
                                     Debug.Log($"{Prefix}: Spawning Legacy Desktop to Editor DMX Screen...");
                                     if (LoadPrefabs())
@@ -2333,7 +2214,7 @@ namespace VRSL.EditorScripts
                             EditorGUILayout.EndHorizontal();
                         }
                         // EditorGUILayout.EndVertical();
-                        if(hasUsharpVideo)
+                        if (hasUsharpVideo)
                         {
                             GUILayout.Label("USharpVideo Player", Title3());
                             //EditorGUILayout.BeginVertical("box");
@@ -2383,7 +2264,7 @@ namespace VRSL.EditorScripts
                             //EditorGUILayout.BeginVertical("box");
                             
                             EditorGUILayout.BeginHorizontal(GUILayout.MaxWidth((position.width/2f)));
-                            if(GUILayout.Button(Label("Horizontal", "Spawn the horizontal version of the VideoTXL Video Player DMX Reader Screen. Use this video player prefab to stream DMX data to VRChat via Twitch/VRCDN! You can replace the video player in this prefab with any other video player you want as long as the screen gets duplicated to the larger plane!"), HalfButton()))
+                            if (GUILayout.Button(Label("Horizontal", "Spawn the horizontal version of the VideoTXL Video Player DMX Reader Screen. Use this video player prefab to stream DMX data to VRChat via Twitch/VRCDN! You can replace the video player in this prefab with any other video player you want as long as the screen gets duplicated to the larger plane!"), HalfButton()))
                             {
                                 Debug.Log($"{Prefix}: Spawning Horizontal VideoTXL Video DMX Screen...");
                                 if (LoadPrefabs())
@@ -2395,7 +2276,7 @@ namespace VRSL.EditorScripts
 
                                 Repaint();
                             }
-                            if(GUILayout.Button(Label("Vertical", "Spawn the vertical version of the VideoTXL Video Player DMX Reader Screen. Use this video player prefab to stream DMX data to VRChat via Twitch/VRCDN! You can replace the video player in this prefab with any other video player you want as long as the screen gets duplicated to the larger plane!"), HalfButton()))
+                            if (GUILayout.Button(Label("Vertical", "Spawn the vertical version of the VideoTXL Video Player DMX Reader Screen. Use this video player prefab to stream DMX data to VRChat via Twitch/VRCDN! You can replace the video player in this prefab with any other video player you want as long as the screen gets duplicated to the larger plane!"), HalfButton()))
                             {
                                 Debug.Log($"{Prefix}: Spawning Vertical VideoTXL Video DMX Screen...");
                                 if (LoadPrefabs())
@@ -2415,7 +2296,7 @@ namespace VRSL.EditorScripts
                             //EditorGUILayout.BeginVertical("box");
                             
                             EditorGUILayout.BeginHorizontal(GUILayout.MaxWidth((position.width/2f)));
-                            if(GUILayout.Button(Label("Horizontal", "Spawn the horizontal version of the ProTV Player DMX Reader Screen. Use this video player prefab to stream DMX data to VRChat via Twitch/VRCDN! You can replace the video player in this prefab with any other video player you want as long as the screen gets duplicated to the larger plane!"), HalfButton()))
+                            if (GUILayout.Button(Label("Horizontal", "Spawn the horizontal version of the ProTV Player DMX Reader Screen. Use this video player prefab to stream DMX data to VRChat via Twitch/VRCDN! You can replace the video player in this prefab with any other video player you want as long as the screen gets duplicated to the larger plane!"), HalfButton()))
                             {
                                 Debug.Log($"{Prefix}: Spawning Horizontal ProTV DMX Screen...");
                                 if (LoadPrefabs())
@@ -2526,7 +2407,7 @@ namespace VRSL.EditorScripts
                         if (GUILayout.Button(Label("Blinder " + legacyfixString, "Spawn the " + fp + " version of the DMX Blinder prefab!"), HalfButton()))
                         {
                             Debug.Log($"{Prefix}: Spawning DMX " + fp + " Blinder Prefab...");
-                            if(LoadFixturePrefabs(mode))
+                            if (LoadFixturePrefabs(mode))
                             {
                                 try
                                 {
@@ -2668,7 +2549,7 @@ namespace VRSL.EditorScripts
                         if (GUILayout.Button(Label("Laser (13CH)", "Spawn the " + fp + " version of the DMX Basic Laser prefab!"), HalfButton()))
                         {
                             Debug.Log($"{Prefix}: Spawning DMX " + fp + " Laser Prefab...");
-                            if(LoadFixturePrefabs(mode))
+                            if (LoadFixturePrefabs(mode))
                             {
                                 try
                                 {
@@ -2699,7 +2580,7 @@ namespace VRSL.EditorScripts
                         if (GUILayout.Button(Label("6x4 Light (5CH)", $"Spawn the '{fp}' version of the DMX 6x4 Light prefab!"), HalfButton()))
                         {
                             Debug.Log($"{Prefix}: Spawning DMX '{fp}' 6x4 Light Prefab Prefab...");
-                            if(LoadFixturePrefabs(mode))
+                            if (LoadFixturePrefabs(mode))
                             {
                                 try
                                 {
@@ -2727,7 +2608,7 @@ namespace VRSL.EditorScripts
                         if (GUILayout.Button(Label("Multi-Lightbar (5CH)", $"Spawn the '{fp}' version of the DMX Multi-Lightbar prefab!"), HalfButton()))
                         {
                             Debug.Log($"{Prefix}: Spawning DMX '{fp}' Multi-Lightbar Prefab Prefab...");
-                            if(LoadFixturePrefabs(mode))
+                            if (LoadFixturePrefabs(mode))
                             {
                                 try
                                 {
@@ -2759,7 +2640,7 @@ namespace VRSL.EditorScripts
                         EditorGUILayout.BeginHorizontal();
                         soptr.FindProperty(nameof(panel.useLegacyStaticLights)).boolValue = EditorGUILayout.ToggleLeft("Use Old 13 Channel Static Lights (Not Recommended)", panel.useLegacyStaticLights);
 
-                        if(hasDMXGI)
+                        if (hasDMXGI)
                         {
                             useGIPrefabs = EditorGUILayout.ToggleLeft("Use VRSL GI Prefabs", useGIPrefabs);
                             //soptr.FindProperty("useDMXGI").boolValue = EditorGUILayout.ToggleLeft("Enable DMX GI Prefabs", panel.useDMXGI);
@@ -2778,7 +2659,7 @@ namespace VRSL.EditorScripts
 
                     EditorGUILayout.BeginVertical("box", GUILayout.MaxWidth((position.width/2)));
                     audioLinkSpawnsFoldout = EditorGUILayout.BeginFoldoutHeaderGroup(audioLinkSpawnsFoldout,Label(a, "Show/Hide AudioLink Prefab Spawn Buttons!"), Title2Foldout());
-                    if(audioLinkSpawnsFoldout)
+                    if (audioLinkSpawnsFoldout)
                     {
                         GUILayout.Label("AudioLink Prefabs", Title3());
                         EditorGUILayout.BeginHorizontal(GUILayout.MaxWidth((position.width/2f)));
@@ -2840,7 +2721,7 @@ namespace VRSL.EditorScripts
                         if (GUILayout.Button(Label("SpotLight", "Spawn the AudioLink version of the VRSL Spotlight prefab!"), HalfButton()))
                         {
                             Debug.Log($"{Prefix}: Spawning AudioLink Spolight Prefab...");
-                            if(LoadFixturePrefabs(3))
+                            if (LoadFixturePrefabs(3))
                             {
                                 try
                                 {
@@ -2857,7 +2738,7 @@ namespace VRSL.EditorScripts
                         if (GUILayout.Button(Label("WashLight", "Spawn the AudioLink version of the VRSL WashLight prefab!"), HalfButton()))
                         {
                             Debug.Log($"{Prefix}: Spawning AudioLink Washlight Prefab...");
-                            if(LoadFixturePrefabs(3))
+                            if (LoadFixturePrefabs(3))
                             {
                                 try
                                 {
@@ -2874,7 +2755,7 @@ namespace VRSL.EditorScripts
                         if (GUILayout.Button(Label("Blinder", "Spawn the AudioLink version of the VRSL Blinder prefab!"), HalfButton()))
                         {
                             Debug.Log($"{Prefix}: Spawning AudioLink Blinder Prefab...");
-                            if(LoadFixturePrefabs(3))
+                            if (LoadFixturePrefabs(3))
                             {
                                 try
                                 {
@@ -2891,7 +2772,7 @@ namespace VRSL.EditorScripts
                         if (GUILayout.Button(Label("Flasher", "Spawn the AudioLink version of the VRSL Flasher prefab!"), HalfButton()))
                         {
                             Debug.Log($"{Prefix}: Spawning AudioLink Flasher Prefab...");
-                            if(LoadFixturePrefabs(3))
+                            if (LoadFixturePrefabs(3))
                             {
                                 try
                                 {
@@ -2910,7 +2791,7 @@ namespace VRSL.EditorScripts
                         if (GUILayout.Button(Label("ParLight", "Spawn the AudioLink version of the VRSL ParLight prefab!"), HalfButton()))
                         {
                             Debug.Log($"{Prefix}: Spawning AudioLink Parlight Prefab...");
-                            if(LoadFixturePrefabs(3))
+                            if (LoadFixturePrefabs(3))
                             {
                                 try
                                 {
@@ -2944,7 +2825,7 @@ namespace VRSL.EditorScripts
                         if (GUILayout.Button(Label("Discoball" ,"Spawn the AudioLink version of the VRSL Discoball prefab!"), HalfButton()))
                         {
                             Debug.Log($"{Prefix}: Spawning AudioLink Discoball Prefab...");
-                            if(LoadFixturePrefabs(3))
+                            if (LoadFixturePrefabs(3))
                             {
                                 try
                                 {
@@ -2961,7 +2842,7 @@ namespace VRSL.EditorScripts
                         if (GUILayout.Button(Label("Laser", "Spawn the AudioLink version of the VRSL Basic Laser prefab!"), HalfButton()))
                         {
                             Debug.Log($"{Prefix}: Spawning AudioLink Laser Prefab...");
-                            if(LoadFixturePrefabs(3))
+                            if (LoadFixturePrefabs(3))
                             {
                                 try
                                 {
@@ -2977,7 +2858,7 @@ namespace VRSL.EditorScripts
                         }
                         EditorGUILayout.EndHorizontal();
 
-                        if(hasDMXGI)
+                        if (hasDMXGI)
                         {
                             useGIPrefabs = EditorGUILayout.ToggleLeft("Use VRSL GI Prefabs", useGIPrefabs);
                         }                   
@@ -3015,7 +2896,7 @@ namespace VRSL.EditorScripts
                 // GUILayout.Label("Audiolink Fixture Count: " + GetAudioLinkFixtureCount());
                 // EditorGUILayout.EndHorizontal();
                 int dmxCount = GetFixtureCount();
-                int audioLinkCount = GetAudioLinkFixtureCount();
+                int audioLinkCount = audioLinkLights.Count;
                 EditorGUILayout.BeginHorizontal();
                 if (GUILayout.Button(Label("Update Fixtures", "Apply all changes in the fixture list to all affected fixtures in the scene! Also ensures all fixtures are updated with the current global statuses of the control panel."), 
                         NormalButton()))
@@ -3075,18 +2956,18 @@ namespace VRSL.EditorScripts
                 GUILayout.BeginHorizontal();
                 var sectionWidth = position.width / 2;
                 dmxScrollPos = EditorGUILayout.BeginScrollView(dmxScrollPos, true, true, GUILayout.MaxWidth(sectionWidth));
-                if(panel.isUsingDMX)
+                if (panel.isUsingDMX)
                 {
                     for(int i = 0; i < universes.Length; i++)
                     {
-                        if(universes[i] == null || universes[i].Count == 0) continue;
+                        if (universes[i] == null || universes[i].Count == 0) continue;
                         universeFold[i] = EditorGUILayout.BeginFoldoutHeaderGroup(universeFold[i], Label($"Universe {i + 1} ({universes[i].Count})", "Show/Hide all fixtures in in DMX Universe " + (i+1)), Title1Foldout());
                         EditorGUILayout.EndFoldoutHeaderGroup();
                         GuiLine();
 
-                        if(universeFold[i])
+                        if (universeFold[i])
                         {
-                            if(universes[i] == null) continue;
+                            if (universes[i] == null) continue;
                             
                             foreach(var fixture in universes[i])
                             {
@@ -3095,7 +2976,7 @@ namespace VRSL.EditorScripts
                                 EditorGUILayout.BeginHorizontal();
                                 GUILayout.Space(15f);
                                 fixture.foldout = EditorGUILayout.BeginFoldoutHeaderGroup(fixture.foldout,$"<b><i>Channel: {fixture.light._GetDMXChannel()}</i></b> \n{fixture.light.name}", SelectionFoldout());
-                                if(GUILayout.Button("Copy", GUILayout.MinWidth(45f), GUILayout.MaxWidth(45f),GUILayout.MinHeight(28f)))
+                                if (GUILayout.Button("Copy", GUILayout.MinWidth(45f), GUILayout.MaxWidth(45f),GUILayout.MinHeight(28f)))
                                 {
                                     try
                                     {
@@ -3108,11 +2989,11 @@ namespace VRSL.EditorScripts
                                         Debug.LogError("Failed to copy properties over! Was the fixture deleted recently?");
                                     }
                                 }
-                                if(GUILayout.Button("Paste", GUILayout.MinWidth(45f), GUILayout.MaxWidth(45f),GUILayout.MinHeight(28f)))
+                                if (GUILayout.Button("Paste", GUILayout.MinWidth(45f), GUILayout.MaxWidth(45f),GUILayout.MinHeight(28f)))
                                 {
                                     try
                                     {
-                                        if(copyDMXListProx != null)
+                                        if (copyDMXListProx != null)
                                         {
                                             CopyPasteFunction(fixture, copyDMXListProx);
                                             Debug.Log("Pasting properties from fixture: " + copyDMXListProx.light.name);
@@ -3130,7 +3011,7 @@ namespace VRSL.EditorScripts
                                 }
                                 EditorGUILayout.EndHorizontal();
                                 // EditorGUILayout.Foldout(dmxBoolList[dmxLights.IndexOf(light)],"U: " + light._GetUniverse() + " CH: " + light._GetDMXChannel() + " " + light.name, FoldOutStyle());
-                                if(fixture.foldout)
+                                if (fixture.foldout)
                                 {
                                     EditorGUILayout.BeginVertical("box");
                                     GUILayout.Space(8.0f);
@@ -3200,7 +3081,7 @@ namespace VRSL.EditorScripts
                 }
                 EditorGUILayout.EndScrollView();
                 audioLinkScrollPos = EditorGUILayout.BeginScrollView(audioLinkScrollPos, true, true,GUILayout.MaxWidth(position.width / 2));
-                if(panel.isUsingAudioLink)
+                if (panel.isUsingAudioLink)
                 {
                     for(int i = 0; i < 4 ; i++)
                     {
@@ -3223,18 +3104,18 @@ namespace VRSL.EditorScripts
                         bandFold[i] = EditorGUILayout.BeginFoldoutHeaderGroup(bandFold[i], Label($"Band {i} {b} ({audioLinkLights.Count(x => x.P_band == (AudioLinkBandState)i)})", "Show/Hide all fixtures on AudioLink Band " + i), Title1Foldout());
                         EditorGUILayout.EndFoldoutHeaderGroup();
                         GuiLine();
-                        if(bandFold[i])
+                        if (bandFold[i])
                         {
                             foreach(var fixture in audioLinkLights)
                             {
-                                if(fixture.isLaser)
+                                if (fixture.isLaser)
                                 {
-                                    if((int) fixture.laser.Band == i)
+                                    if ((int) fixture.laser.Band == i)
                                     {
                                         EditorGUILayout.BeginHorizontal();
                                         GUILayout.Space(15f);
                                         fixture.foldout = EditorGUILayout.BeginFoldoutHeaderGroup(fixture.foldout, fixture.laser.name, SelectionFoldout());
-                                        if(GUILayout.Button("Copy", GUILayout.MinWidth(45f), GUILayout.MaxWidth(45f),GUILayout.MinHeight(28f)))
+                                        if (GUILayout.Button("Copy", GUILayout.MinWidth(45f), GUILayout.MaxWidth(45f),GUILayout.MinHeight(28f)))
                                         {
                                             try
                                             {
@@ -3247,18 +3128,18 @@ namespace VRSL.EditorScripts
                                                 Debug.LogError("Failed to copy properties over! Was the fixture deleted recently?");
                                             }
                                         }
-                                        if(GUILayout.Button("Paste", GUILayout.MinWidth(45f), GUILayout.MaxWidth(45f),GUILayout.MinHeight(28f)))
+                                        if (GUILayout.Button("Paste", GUILayout.MinWidth(45f), GUILayout.MaxWidth(45f),GUILayout.MinHeight(28f)))
                                         {
                                             try
                                             {
-                                                if(copyAudioLinkListProx != null)
+                                                if (copyAudioLinkListProx != null)
                                                 {
-                                                    if(copyAudioLinkListProx.light != null)
+                                                    if (copyAudioLinkListProx.light != null)
                                                     {
                                                         Debug.Log("Pasting properties from fixture: " + copyAudioLinkListProx.light.name);
                                                         CopyPasteFunctionAudioLinkNoBandFixture(fixture, copyAudioLinkListProx);
                                                     }
-                                                    else if(copyAudioLinkListProx.laser != null)
+                                                    else if (copyAudioLinkListProx.laser != null)
                                                     {
                                                         Debug.Log("Pasting properties from fixture: " + copyAudioLinkListProx.laser.name);
                                                         CopyPasteFunctionAudioLinkNoBandLaser(fixture, copyAudioLinkListProx);
@@ -3275,18 +3156,18 @@ namespace VRSL.EditorScripts
                                                 Debug.LogError("Failed to past properties over! Was the fixture deleted recently?");
                                             }
                                         }
-                                        if(GUILayout.Button("Paste w/ Bands", GUILayout.MinWidth(105f), GUILayout.MaxWidth(105f),GUILayout.MinHeight(28f)))
+                                        if (GUILayout.Button("Paste w/ Bands", GUILayout.MinWidth(105f), GUILayout.MaxWidth(105f),GUILayout.MinHeight(28f)))
                                         {
                                             try
                                             {
-                                                if(copyAudioLinkListProx != null)
+                                                if (copyAudioLinkListProx != null)
                                                 {
-                                                    if(copyAudioLinkListProx.light != null)
+                                                    if (copyAudioLinkListProx.light != null)
                                                     {
                                                         Debug.Log("Pasting properties from fixture: " + copyAudioLinkListProx.light.name);
                                                         CopyPasteFunctionAudioLinkFixture(fixture, copyAudioLinkListProx);
                                                     }
-                                                    else if(copyAudioLinkListProx.laser != null)
+                                                    else if (copyAudioLinkListProx.laser != null)
                                                     {
                                                         Debug.Log("Pasting properties from fixture: " + copyAudioLinkListProx.laser.name);
                                                         CopyPasteFunctionAudioLinkLaser(fixture, copyAudioLinkListProx);
@@ -3496,7 +3377,7 @@ namespace VRSL.EditorScripts
                                 {
                                     PrefabUtility.RecordPrefabInstancePropertyModifications(fixture.laser);
                                 }
-                                else if(PrefabUtility.IsPartOfAnyPrefab(fixture.light))
+                                else if (PrefabUtility.IsPartOfAnyPrefab(fixture.light))
                                 {
                                     PrefabUtility.RecordPrefabInstancePropertyModifications(fixture.light);
                                 }
@@ -3547,7 +3428,7 @@ namespace VRSL.EditorScripts
         {
             if (panel == null) return;
             
-            if(hasLocalPanel)
+            if (hasLocalPanel)
             {
                 // Debug.Log($"{PREFIX}: Discarding any unsaved changes!");
                 ApplyChangesToFixtures(false, false, true);
@@ -3566,15 +3447,15 @@ namespace VRSL.EditorScripts
         {
             // Do your drawing here using Handles.
             Handles.BeginGUI();
-            if(hasLocalPanel && panel != null)
+            if (hasLocalPanel && panel != null)
             {
-                if(panel.fixtureGizmos == 1)
+                if (panel.fixtureGizmos == 1)
                 {
                     foreach(var fixture in dmxLights)
                     {
                         try
                         {
-                            if(fixture != null)
+                            if (fixture != null)
                             {
                                 Vector3 pos = fixture.light.transform.position;
                                 pos.y += 0.1f;
@@ -3589,13 +3470,13 @@ namespace VRSL.EditorScripts
                         }
                     }
                 }
-                else if(panel.fixtureGizmos == 2)
+                else if (panel.fixtureGizmos == 2)
                 {
                     foreach(var fixture in dmxLights)
                     {
                         try
                         {
-                            if(fixture != null)
+                            if (fixture != null)
                             {
                                 Vector3 pos = fixture.light.transform.position;
                                 pos.y+= 0.1f;
