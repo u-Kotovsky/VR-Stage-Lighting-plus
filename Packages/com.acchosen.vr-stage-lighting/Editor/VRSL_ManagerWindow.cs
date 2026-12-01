@@ -1092,91 +1092,69 @@ namespace VRSL.EditorScripts
         }
 
         private static void ApplyChangesToFixtures(bool acceptChanges, bool initialize, bool closeMenus)
-         {
-            if(hasLocalPanel)
+        {
+            if (!hasLocalPanel) return;
+            
+            foreach(DMXListItem fixture in dmxLights)
             {
-                foreach(DMXListItem fixture in dmxLights)
+                if(!initialize)
+                {
+                    if(acceptChanges)
+                    {
+                        fixture.ApplyChanges();
+                        
+                    }
+                    else
+                    {
+                        fixture.ResetChanges(closeMenus);
+                    }
+                }
+                    
+                fixture.light._UpdateInstancedProperties(Application.isPlaying);
+            }
+            
+            foreach(AudioLinkListItem fixture in audioLinkLights)
+            {
+                if (fixture.isLaser)
                 {
                     if(!initialize)
                     {
                         if(acceptChanges)
                         {
-                            fixture.ApplyChanges();
-                        
+                            fixture.ApplyChanges(fixture.laser);
+                            
                         }
                         else
                         {
-                            fixture.ResetChanges(closeMenus);
+                            fixture.ResetChanges(fixture.laser, closeMenus);
                         }
                     }
-                    fixture.light._ResetProps();
-                    if(Application.isPlaying)
-                    {
-                        fixture.light._UpdateInstancedProperties();
-                    }
-                    else
-                    {
-                        fixture.light._UpdateInstancedPropertiesSansDMX();
-                    }
+                    fixture.laser._UpdateInstancedProperties(Application.isPlaying);
                 }
-                foreach(AudioLinkListItem fixture in audioLinkLights)
+                else
                 {
-                    if(fixture.isLaser)
+                    if (!initialize)
                     {
-                        if(!initialize)
+                        if(acceptChanges)
                         {
-                            if(acceptChanges)
-                            {
-                                fixture.ApplyChanges(fixture.laser);
+                            fixture.ApplyChanges(fixture.light);
                             
-                            }
-                            else
-                            {
-                                fixture.ResetChanges(fixture.laser, closeMenus);
-                            }
-                        }   
-                        fixture.laser._SetProps();
-                        if(Application.isPlaying)
-                        {
-                            fixture.laser._UpdateInstancedProperties();
                         }
                         else
                         {
-                            fixture.laser._UpdateInstancedPropertiesSansAudioLink();
+                            fixture.ResetChanges(fixture.light, closeMenus);
                         }
                     }
-                    else
-                    {
-                        if (!initialize)
-                        {
-                            if(acceptChanges)
-                            {
-                                fixture.ApplyChanges(fixture.light);
-                            
-                            }
-                            else
-                            {
-                                fixture.ResetChanges(fixture.light, closeMenus);
-                            }
-                        }
                         
-                        fixture.light._UpdateInstancedProperties(Application.isPlaying);
-                    }
+                    fixture.light._UpdateInstancedProperties(Application.isPlaying);
                 }
-                // foreach(AudioLinkLaserListItem fixture in audioLinkLasers)
-                // {
-                //     fixture.laser._SetProps();
-                //     if(Application.isPlaying)
-                //     {
-                //         fixture.laser._UpdateInstancedProperties();
-                //     }
-                //     else
-                //     {
-                //         fixture.laser._UpdateInstancedPropertiesSansAudioLink();
-                //     }
-                // }
             }
-         }
+            
+            // foreach(AudioLinkLaserListItem fixture in audioLinkLasers)
+            // {
+            //     fixture.laser._UpdateInstancedProperties(Application.isPlaying);
+            // }
+        }
 
         private static GUIContent Label(string label, string tooltip)
         {

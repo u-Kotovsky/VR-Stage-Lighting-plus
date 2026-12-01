@@ -1,4 +1,5 @@
-﻿using UnityEngine;
+﻿using System.Collections;
+using UnityEngine;
 
 #if UNITY_EDITOR && !COMPILER_UDONSHARP
 using UnityEditor;
@@ -17,6 +18,18 @@ namespace VRSL.EditorScripts
         protected void DrawCenteredInfo()
         {
             VRSLStyles.ShurikenHeaderCentered($"UnityEditor: {Application.unityVersion}, {DisplayVersionText.Replace("{0}", _package.version)}");
+        }
+        
+        public static BitArray GetBitArray(int size, bool value = false)
+        {
+            var bitArray = new BitArray(new bool[size]);
+
+            for (var i = 0; i < bitArray.Count; i++)
+            {
+                bitArray[i] = value;
+            }
+
+            return bitArray;
         }
     }
 }

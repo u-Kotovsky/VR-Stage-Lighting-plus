@@ -190,9 +190,6 @@ namespace VRSL
          Tooltip("Controls the mesh length of the cone of a mover/spot light")]
         private float maxConeLength = 8.5f; 
         
-
-        /////////////////Private Variables//////////////////
-        
         private MaterialPropertyBlock _props;
         //bool enableInstancing;
         private float _targetPanAngle, _targetTiltAngle;
@@ -208,14 +205,8 @@ namespace VRSL
         private void OnEnable() => Init(true);
         
         private void Start() => Init(true);
-        
-        public void _SetProps()
-        {
-            _props = new MaterialPropertyBlock();
-        }
 
         #region Properties
-
         public Color LightColorTint
         {
             get => lightColorTint;
@@ -493,7 +484,7 @@ namespace VRSL
                 return;
             }
             
-            _SetProps();
+            _props = new MaterialPropertyBlock();
             
             //Color Texture Sampling
             _props.SetFloat("_TextureColorSampleX", textureSamplingCoordinates.x);
@@ -535,18 +526,7 @@ namespace VRSL
             }
         }
         
-        private void Init(bool withAudioLink)
-        {
-            if (objRenderers == null || objRenderers.Length == 0)
-            {
-                Debug.Log("Please add at least one fixture renderer.");
-                //enableInstancing = false;
-                return;
-            }
-        
-            _SetProps();
-            _UpdateInstancedProperties(withAudioLink);
-        }
+        private void Init(bool withAudioLink) => _UpdateInstancedProperties(withAudioLink);
         
         //EDITOR STUFF
 #if !COMPILER_UDONSHARP && UNITY_EDITOR

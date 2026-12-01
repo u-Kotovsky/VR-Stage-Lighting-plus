@@ -12,18 +12,14 @@ namespace VRSL.EditorScripts
     [CanEditMultipleObjects]
     public class VRStageLighting_AudioLink_Laser_Editor : VRSL_UdonEditor
     {
-        private void OnSceneGUI(SceneView sceneView) { }
-
         private void OnEnable()
         {
             EditorApplication.hierarchyChanged += HierarchyChanged;
-            SceneView.duringSceneGui += OnSceneGUI;
         }
     
-        private void OnDisable( )
+        private void OnDisable()
         {
             EditorApplication.hierarchyChanged -= HierarchyChanged;
-            SceneView.duringSceneGui -= OnSceneGUI;
         }
 
         private void HierarchyChanged()
@@ -37,16 +33,7 @@ namespace VRSL.EditorScripts
             if (fixture.objRenderers.Length <= 0) return;
             if (fixture.objRenderers.Any(rend => rend == null)) return;
             
-            fixture._SetProps();
-            
-            if (Application.isPlaying)
-            {
-                fixture._UpdateInstancedProperties();
-            }
-            else
-            {
-                fixture._UpdateInstancedPropertiesSansAudioLink();
-            }
+            fixture._UpdateInstancedProperties(Application.isPlaying);
         }
 
         public override void OnInspectorGUI()
@@ -56,20 +43,20 @@ namespace VRSL.EditorScripts
 #endif
             DrawCenteredInfo();
             
-            EditorGUILayout.Space();
-            
             var fixture = (VRStageLighting_AudioLink_Laser)target;
             
             EditorGUI.BeginChangeCheck();
             
             base.OnInspectorGUI();
             
+            // todo: custom inspector
+            
             if (EditorGUI.EndChangeCheck())
             {
                 foreach(var obj in targets)
                 {
-                    var f = (VRStageLighting_AudioLink_Laser)obj;
-                    UpdateSettings(f);
+                    var targetFixture = (VRStageLighting_AudioLink_Laser)obj;
+                    UpdateSettings(targetFixture);
                 }
             }
         }

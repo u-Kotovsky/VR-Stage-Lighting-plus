@@ -1,11 +1,10 @@
 #if UNITY_EDITOR && !COMPILER_UDONSHARP
-using System;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.SceneManagement;
-#if UDONSHARP
-using UdonSharpEditor;
-#endif
+using Object = UnityEngine.Object;
+
+using VRSL;
 
 namespace VRSL.EditorScripts
 {
@@ -46,88 +45,35 @@ namespace VRSL.EditorScripts
         [RuntimeInitializeOnLoadMethod]
         private static void LoadFixtureSettings()
         {
-            GameObject[] objs;
+            //var staticLights = Object.GetUdonSharpComponentsInChildren<VRStageLighting_RAW_Static>();
+            var audioLinkLights = Object.FindObjectsOfType<VRStageLighting_AudioLink_Static>();
+            //var animatedLights = Object.FindObjectsOfType<VRStageLighting_Animated_Static>();
+            var dmxLights = Object.FindObjectsOfType<VRStageLighting_DMX_Static>();
+            //var rawLasers = Object.FindObjectsOfType<VRStageLighting_RAW_Laser>();
+            var audioLinkLasers = Object.FindObjectsOfType<VRStageLighting_AudioLink_Laser>();
+            //var dmxLights = Object.FindObjectsOfType<VRStageLighting_DMX_Static>();
+            var controlPanels = Object.FindObjectsOfType<VRSL_LocalUIControlPanel>();
+        
+            Debug.Log($"{dmxLights.Length} {audioLinkLights.Length} {audioLinkLasers.Length}");
             
-            Scene scene = SceneManager.GetActiveScene();
-            objs = scene.GetRootGameObjects();
-                
-            try
-            {  
-                foreach(GameObject obj in objs)
-                {
-#if UDONSHARP
-                    #pragma warning disable 0618 //suppressing obsoletion warnings
-                    //VRStageLighting_RAW_Static[] staticLights = obj.GetUdonSharpComponentsInChildren<VRStageLighting_RAW_Static>();
-                    VRStageLighting_AudioLink_Static[] audioLinkLights = obj.GetUdonSharpComponentsInChildren<VRStageLighting_AudioLink_Static>();
-                    // VRStageLighting_Animated_Static[] animatedLights = obj.GetUdonSharpComponentsInChildren<VRStageLighting_Animated_Static>();
-                    VRStageLighting_DMX_Static[] dmxLights = obj.GetUdonSharpComponentsInChildren<VRStageLighting_DMX_Static>();
-                    //VRStageLighting_RAW_Laser[] rawLasers = obj.GetUdonSharpComponentsInChildren<VRStageLighting_RAW_Laser>();
-                    VRStageLighting_AudioLink_Laser[] audioLinkLasers = obj.GetUdonSharpComponentsInChildren<VRStageLighting_AudioLink_Laser>();
-                    // VRStageLighting_DMX_Static[] dmxLights = obj.GetUdonSharpComponentsInChildren<VRStageLighting_DMX_Static>();
-                    VRSL_LocalUIControlPanel[] controlPanels = obj.GetUdonSharpComponentsInChildren<VRSL_LocalUIControlPanel>();
-                    #pragma warning restore 0618 //suppressing obsoletion warnings
-#else
-                    //VRStageLighting_RAW_Static[] staticLights = obj.GetComponentsInChildren<VRStageLighting_RAW_Static>();
-                    VRStageLighting_AudioLink_Static[] audioLinkLights = obj.GetComponentsInChildren<VRStageLighting_AudioLink_Static>();
-                    // VRStageLighting_Animated_Static[] animatedLights = obj.GetComponentsInChildren<VRStageLighting_Animated_Static>();
-                    VRStageLighting_DMX_Static[] dmxLights = obj.GetComponentsInChildren<VRStageLighting_DMX_Static>();
-                    //VRStageLighting_RAW_Laser[] rawLasers = obj.GetComponentsInChildren<VRStageLighting_RAW_Laser>();
-                    VRStageLighting_AudioLink_Laser[] audioLinkLasers = obj.GetComponentsInChildren<VRStageLighting_AudioLink_Laser>();
-                    // VRStageLighting_DMX_Static[] dmxLights = obj.GetComponentsInChildren<VRStageLighting_DMX_Static>();
-                    VRSL_LocalUIControlPanel[] controlPanels = obj.GetComponentsInChildren<VRSL_LocalUIControlPanel>();
-#endif
-                    if (dmxLights != null)
-                    {
-                        foreach (VRStageLighting_DMX_Static fixture in dmxLights)
-                        {
-                            fixture._ResetProps();
-                            if (Application.isPlaying)
-                            {
-                                fixture._UpdateInstancedProperties();
-                            }
-                            else
-                            {
-                                fixture._UpdateInstancedPropertiesSansDMX();
-                            }
-                        }
-                    }
-
-                    if (audioLinkLasers != null)
-                    {
-                        foreach(VRStageLighting_AudioLink_Laser fixture in audioLinkLasers)
-                        {
-                            fixture._SetProps();
-                            if(Application.isPlaying)
-                            {
-                                fixture._UpdateInstancedProperties();
-                            }
-                            else
-                            {
-                                fixture._UpdateInstancedPropertiesSansAudioLink();
-                            }
-                        }
-                    }
-                    if (audioLinkLights != null)
-                    {
-                        foreach(VRStageLighting_AudioLink_Static fixture in audioLinkLights)
-                        {
-                            fixture._UpdateInstancedProperties(Application.isPlaying);
-                        }
-                    }
-
-                    if (controlPanels != null)
-                    {
-                        foreach(VRSL_LocalUIControlPanel panel in controlPanels)
-                        {
-                            panel._CheckDepthLightStatus();
-                            //Debug.Log("AutoChecking Status");
-                        }
-                    }
-                }
-            }
-            catch(NullReferenceException e)
+            foreach (VRStageLighting_DMX_Static fixture in dmxLights)
             {
-                Debug.LogException(e);
+                fixture._UpdateInstancedProperties(Application.isPlaying);
+            }
+
+            foreach(VRStageLighting_AudioLink_Laser fixture in audioLinkLasers)
+            {
+                fixture._UpdateInstancedProperties(Application.isPlaying);
+            }
+
+            foreach(VRStageLighting_AudioLink_Static fixture in audioLinkLights)
+            {
+                fixture._UpdateInstancedProperties(Application.isPlaying);
+            }
+
+            foreach(VRSL_LocalUIControlPanel panel in controlPanels)
+            {
+                panel._CheckDepthLightStatus();
             }
         }
     }

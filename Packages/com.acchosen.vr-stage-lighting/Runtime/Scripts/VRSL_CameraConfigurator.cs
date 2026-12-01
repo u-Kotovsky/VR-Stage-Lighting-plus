@@ -18,9 +18,12 @@ namespace VRSL.EditorScripts
 {
 #if UDONSHARP
     [UdonBehaviourSyncMode(BehaviourSyncMode.None)]
-    public class VRSL_CameraConfigurator : UdonSharpBehaviour
+#endif
+    public class VRSL_CameraConfigurator : 
+#if UDONSHARP
+        UdonSharpBehaviour
 #else
-    public class VRSL_CameraConfigurator : MonoBehaviour
+        MonoBehaviour
 #endif
     {
         public Camera camObj;
@@ -28,9 +31,7 @@ namespace VRSL.EditorScripts
         public float vertDefaultSize = 5.4f;
         public float percentageReduction = 0.6667f;
         public float percentageFurtherReduction = 0.4444f;
-
-
-
+        
         public const float vertXMin1080p = -4.427f;
         public const float vertXMax1080p  = 4.478f;
         public const float vertXMin720p = -4.6189f;
@@ -43,8 +44,6 @@ namespace VRSL.EditorScripts
         public const float horizXMax720p = 1.684f;
         public const float horizXMin480p = -2.755f;
         public const float horizXMax480p = 2.798f;
-
-
         
         public const float vertYMin1080p = 0.25f;
         public const float vertYMax1080p  = 0.25f;
@@ -58,13 +57,6 @@ namespace VRSL.EditorScripts
         public const float horizYMax720p = 4.606f;
         public const float horizYMin480p = -4.322f;
         public const float horizYMax480p = 4.822f;
-
-
-
-
-
-
-
 
         public const int TEN80p = 0;
         public const int SEVEN20p = 1;
@@ -96,7 +88,8 @@ namespace VRSL.EditorScripts
         [SerializeField, FieldChangeCallback(nameof(IsHorizontal))]
         private bool isHorizontal = true;
 
-        public bool IsHorizontal{
+        public bool IsHorizontal
+        {
             get => isHorizontal;
             set
             {
@@ -107,9 +100,10 @@ namespace VRSL.EditorScripts
         }
 
         [SerializeField ,FieldChangeCallback(nameof(Resolution))]
-        private int resolution = 0;
+        private int resolution;
 
-        public int Resolution{
+        public int Resolution
+        {
             get => resolution;
             set
             {
@@ -119,14 +113,11 @@ namespace VRSL.EditorScripts
         }
 
         public int scaleDefine;
-        void Start()
-        {
-            _TryGetCam();
-        }
+        private void Start() => _TryGetCam();
+        
         public void _UpdateCameraPosition()
         {
-
-            if(IsHorizontal)
+            if (IsHorizontal)
             {
                 switch(resolution)
                 {
@@ -171,7 +162,7 @@ namespace VRSL.EditorScripts
         }
         public void _TryGetCam()
         {
-            if(camObj == null)
+            if (camObj == null)
             {
                 camObj = GetComponent<Camera>();
             }

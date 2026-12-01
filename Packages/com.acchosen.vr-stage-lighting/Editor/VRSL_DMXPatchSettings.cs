@@ -282,14 +282,8 @@ namespace VRSL.EditorScripts
                         {
                             PrefabUtility.RecordPrefabInstancePropertyModifications(fixture);
                         }
-                        if (Application.isPlaying)
-                        {
-                            fixture._UpdateInstancedProperties();
-                        }
-                        else
-                        {
-                            fixture._UpdateInstancedPropertiesSansDMX();
-                        }
+                        
+                        fixture._UpdateInstancedProperties(Application.isPlaying);
                     }
                 }
                 catch(Exception ex)

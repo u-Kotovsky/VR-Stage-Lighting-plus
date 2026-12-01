@@ -14,10 +14,6 @@ namespace VRSL.EditorScripts
     [CanEditMultipleObjects]
     public class VRStageLighting_AudioLink_Static_Editor : VRSL_UdonEditor
     {
-        private const string DisplayVersionText = "VR Stage Lighting: <b><color=white>{0}</color></b>"; // 6a15ce is hard for eye to read.
-        private const string PackagePath = "Packages/com.acchosen.vr-stage-lighting/package.json";
-        private readonly Package _package = VRSLPackageUtility.ReadPackage(PackagePath);
-
         private void OnEnable()
         {
             EditorApplication.hierarchyChanged += HierarchyChanged;
@@ -50,35 +46,15 @@ namespace VRSL.EditorScripts
             UpdateSettings(fixture);
         }
         
-        public static GUIStyle SectionLabel()
-        {
-            GUIStyle g = new GUIStyle();
-            g.fontSize = 14;
-            g.fontStyle = FontStyle.Bold;
-            g.normal.textColor = new Color(0.8f, 0.8f, 0.8f);
-            return g;
-        }
-        
         private readonly BitArray _foldouts = GetBitArray(2, true);
-        private static BitArray GetBitArray(int size, bool value = false)
-        {
-            var bitArray = new BitArray(new bool[size]);
-
-            for (var i = 0; i < bitArray.Count; i++)
-            {
-                bitArray[i] = value;
-            }
-
-            return bitArray;
-        }
 
         public override void OnInspectorGUI()
         {
 #if UDONSHARP
             if (UdonSharpGUI.DrawDefaultUdonSharpBehaviourHeader(target)) return;
 #endif
-            VRSLStyles.ShurikenHeaderCentered($"UnityEditor: {Application.unityVersion}, {DisplayVersionText.Replace("{0}", _package.version)}");
-
+            DrawCenteredInfo();
+            
             var fixture = (VRStageLighting_AudioLink_Static)target;
             EditorGUI.BeginChangeCheck();
             base.OnInspectorGUI();

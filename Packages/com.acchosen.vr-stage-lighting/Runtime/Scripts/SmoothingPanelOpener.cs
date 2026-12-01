@@ -4,28 +4,31 @@
 using UdonSharp;
 using VRC.SDKBase;
 using VRC.Udon;
+#endif
 
 [UdonBehaviourSyncMode(BehaviourSyncMode.None)]
-public class SmoothingPanelOpener : UdonSharpBehaviour
+public class SmoothingPanelOpener : 
+#if UDONSHARP
+    UdonSharpBehaviour
 #else
-public class SmoothingPanelOpener : MonoBehaviour
+    MonoBehaviour
 #endif
 {
     public Animator animator;
     public bool isOpen;
 
-    void Start()
+    private void Start()
     {
         isOpen = false;
         ClosePanel();
     }
 
-    void OpenPanel()
+    private void OpenPanel()
     {
         animator.SetBool("isOpen", true);
     }
 
-    void ClosePanel()
+    private void ClosePanel()
     {
         animator.SetBool("isOpen", false);
     }

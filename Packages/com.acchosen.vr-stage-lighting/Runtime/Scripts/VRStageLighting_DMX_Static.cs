@@ -25,7 +25,7 @@ namespace VRSL
             set
             {
                 enableDMXChannels = value;
-                _UpdateInstancedProperties();
+                _UpdateInstancedProperties(true);
             }
         }
         
@@ -77,7 +77,7 @@ namespace VRSL
             set
             {
                 globalIntensity = value;
-                _UpdateInstancedProperties();
+                _UpdateInstancedProperties(true);
             }
         }
         
@@ -89,7 +89,7 @@ namespace VRSL
             set
             {
                 finalIntensity = value;
-                _UpdateInstancedProperties();
+                _UpdateInstancedProperties(true);
             }
         }
         
@@ -100,7 +100,7 @@ namespace VRSL
             set
             {
                 finalIntensityComponentMode = value;
-                _UpdateInstancedProperties();
+                _UpdateInstancedProperties(true);
             }            
         }
         
@@ -112,7 +112,7 @@ namespace VRSL
             set
             {
                 finalIntensityVolumetric = value;
-                _UpdateInstancedProperties();
+                _UpdateInstancedProperties(true);
             }
         }
         
@@ -124,7 +124,7 @@ namespace VRSL
             set
             {
                 finalIntensityProjection  = value;
-                _UpdateInstancedProperties();
+                _UpdateInstancedProperties(true);
             }
         }
         
@@ -136,7 +136,7 @@ namespace VRSL
             set
             {
                 finalIntensityFixture  = value;
-                _UpdateInstancedProperties();
+                _UpdateInstancedProperties(true);
             }
         }
         
@@ -148,7 +148,7 @@ namespace VRSL
             set
             {
                 lightColorTint = value;
-                _UpdateInstancedProperties();
+                _UpdateInstancedProperties(true);
             }
         }
         #endregion
@@ -161,7 +161,7 @@ namespace VRSL
             set
             {
                 invertPan = value;
-                _UpdateInstancedProperties();
+                _UpdateInstancedProperties(true);
             }
         }
         
@@ -172,7 +172,7 @@ namespace VRSL
             set
             {
                 invertTilt = value;
-                _UpdateInstancedProperties();
+                _UpdateInstancedProperties(true);
             }
         }
         
@@ -187,7 +187,7 @@ namespace VRSL
             set
             {
                 enableAutoSpin = value;
-                _UpdateInstancedProperties();
+                _UpdateInstancedProperties(true);
             }
         }
         
@@ -201,7 +201,7 @@ namespace VRSL
             set
             {
                 tiltOffsetBlue = value;
-                _UpdateInstancedProperties();
+                _UpdateInstancedProperties(true);
             }
         }
 
@@ -213,7 +213,7 @@ namespace VRSL
             set
             {
                 panOffsetBlueGreen = value;
-                _UpdateInstancedProperties();
+                _UpdateInstancedProperties(true);
             }
         }
         
@@ -225,7 +225,7 @@ namespace VRSL
             set
             {
                 selectGOBO = value;
-                _UpdateInstancedProperties();
+                _UpdateInstancedProperties(true);
             }
         }
         
@@ -240,7 +240,7 @@ namespace VRSL
             set
             {
                 coneWidth = value;
-                _UpdateInstancedProperties();
+                _UpdateInstancedProperties(true);
             }
         }
 
@@ -252,7 +252,7 @@ namespace VRSL
             set
             {
                 coneLength = value;
-                _UpdateInstancedProperties();
+                _UpdateInstancedProperties(true);
             }
         }
         
@@ -264,7 +264,7 @@ namespace VRSL
             set
             {
                 maxConeLength = value;
-                _UpdateInstancedProperties();
+                _UpdateInstancedProperties(true);
             }
         }
 
@@ -317,40 +317,14 @@ namespace VRSL
         }
         #endregion
 
-        private MaterialPropertyBlock props;
+        private MaterialPropertyBlock _props;
         
         [HideInInspector]
         public bool foldout;
 
-        private void Start()
-        {
-            Init(true);
-        }
+        private void Start() => Init(true);
 
-        private void Init(bool withDmx)
-        {
-            if (objRenderers == null || objRenderers.Length == 0)
-            {
-                Debug.LogError($"There are no object renderers on {gameObject.name}.");
-                return;
-            }
-            
-            _ResetProps();
-            
-            if (withDmx)
-            {
-                _UpdateInstancedProperties();
-            }
-            else
-            {
-                _UpdateInstancedPropertiesSansDMX();
-            }
-        }
-        
-        public void _ResetProps()
-        {
-            props = new MaterialPropertyBlock();
-        }
+        private void Init(bool withDmx) => _UpdateInstancedProperties(withDmx);
 
         /// <summary>
         /// Returns GlobalChannelIndex, from dmxUniverse.dmxChannel
@@ -388,83 +362,40 @@ namespace VRSL
         /// <summary>
         /// Initialize instanced properties as active fixture
         /// </summary>
-        public void _UpdateInstancedProperties()
+        public void _UpdateInstancedProperties(bool isActive)
         {
-            if (objRenderers == null || objRenderers.Length == 0)
+            if (objRenderers == null || objRenderers.Length <= 0)
             {
                 Debug.LogError($"There are no object renderers on {gameObject.name}.");
                 return;
             }
-            if (props == null)
-            {
-                
-                _ResetProps();
-            }
+            
+            _props = new MaterialPropertyBlock();
 
-            props.SetInt("_EnableDMX", enableDMXChannels ? 1 : 0);
-            props.SetInt("_DMXChannel", RawDmxConversion());
-            props.SetInt("_EnableDMXTranslateChannel", enableDmxTranslate ? 1 : 0);
-            props.SetInt("_DMXTranslateChannel", dmxTranslateChannel);
-            props.SetInt("_PanInvert", invertPan ? 1 : 0);
-            props.SetInt("_TiltInvert", invertTilt ? 1 : 0);
-            props.SetInt("_EnableStrobe", enableStrobe ? 1 : 0);
-            props.SetInt("_EnableSpin", enableAutoSpin ? 1 : 0);
-            props.SetInt("_ProjectionSelection", selectGOBO);
-            props.SetFloat("_FixtureRotationX", tiltOffsetBlue);
-            props.SetFloat("_FixtureBaseRotationY", panOffsetBlueGreen);
-            props.SetColor("_Emission", lightColorTint);
-            props.SetColor("_EmissionDMX", lightColorTint);
-            props.SetFloat("_ConeWidth", coneWidth);
-            props.SetFloat("_GlobalIntensity", globalIntensity);
-            props.SetFloat("_FinalIntensity", finalIntensity);
-            props.SetFloat("_ConeLength", Mathf.Abs(coneLength - 10.5f));
-            props.SetFloat("_MaxConeLength", maxConeLength);
-            props.SetFloat("_MaxMinPanAngle", maxMinPan/2.0f);
-            props.SetFloat("_MaxMinTiltAngle", maxMinTilt/2.0f);
+            _props.SetInt("_EnableDMX", isActive && enableDMXChannels ? 1 : 0);
+            _props.SetInt("_DMXChannel", RawDmxConversion());
+            _props.SetInt("_EnableDMXTranslateChannel", isActive && enableDmxTranslate ? 1 : 0);
+            _props.SetInt("_DMXTranslateChannel", dmxTranslateChannel);
+            _props.SetInt("_PanInvert", invertPan ? 1 : 0);
+            _props.SetInt("_TiltInvert", invertTilt ? 1 : 0);
+            _props.SetInt("_EnableStrobe", isActive && enableStrobe ? 1 : 0);
+            _props.SetInt("_EnableSpin", enableAutoSpin ? 1 : 0);
+            _props.SetInt("_ProjectionSelection", selectGOBO);
+            _props.SetFloat("_FixtureRotationX", tiltOffsetBlue);
+            _props.SetFloat("_FixtureBaseRotationY", panOffsetBlueGreen);
+            _props.SetColor("_Emission", lightColorTint);
+            _props.SetColor("_EmissionDMX", lightColorTint);
+            _props.SetFloat("_ConeWidth", coneWidth);
+            _props.SetFloat("_GlobalIntensity", globalIntensity);
+            _props.SetFloat("_FinalIntensity", finalIntensity);
+            _props.SetFloat("_ConeLength", Mathf.Abs(coneLength - 10.5f));
+            _props.SetFloat("_MaxConeLength", maxConeLength);
+            _props.SetFloat("_MaxMinPanAngle", maxMinPan/2.0f);
+            _props.SetFloat("_MaxMinTiltAngle", maxMinTilt/2.0f);
             
             foreach (var meshRenderer in objRenderers)
             {
-                ApplyPropertyBlockWithFinalIntensity(meshRenderer, props);
-            }
-        }
-        
-        public void _UpdateInstancedPropertiesSansDMX() // Editor, non-playmode
-        {
-            if (objRenderers == null || objRenderers.Length == 0)
-            {
-                Debug.LogError($"There are no object renderers on {gameObject.name}.");
-                return;
-            }
-            if (props == null)
-            {
-                
-                _ResetProps();
-            }
-            
-            props.SetInt("_EnableDMX", 0);
-            props.SetInt("_DMXChannel", RawDmxConversion());
-            props.SetInt("_EnableDMXTranslateChannel", enableDmxTranslate ? 1 : 0);
-            props.SetInt("_DMXTranslateChannel", dmxTranslateChannel);
-            props.SetInt("_PanInvert", invertPan ? 1 : 0);
-            props.SetInt("_TiltInvert", invertTilt ? 1 : 0);
-            props.SetInt("_EnableStrobe", 0);
-            props.SetInt("_EnableSpin", enableAutoSpin ? 1 : 0);
-            props.SetInt("_ProjectionSelection", selectGOBO);
-            props.SetFloat("_FixtureRotationX", tiltOffsetBlue);
-            props.SetFloat("_FixtureBaseRotationY", panOffsetBlueGreen);
-            props.SetColor("_Emission", lightColorTint);
-            props.SetColor("_EmissionDMX", lightColorTint);
-            props.SetFloat("_ConeWidth", coneWidth);
-            props.SetFloat("_GlobalIntensity", globalIntensity);
-            props.SetFloat("_FinalIntensity", finalIntensity);
-            props.SetFloat("_ConeLength", Mathf.Abs(coneLength - 10.5f));
-            props.SetFloat("_MaxConeLength", maxConeLength);
-            props.SetFloat("_MaxMinPanAngle", maxMinPan/2.0f);
-            props.SetFloat("_MaxMinTiltAngle", maxMinTilt/2.0f);
-            
-            foreach (var meshRenderer in objRenderers)
-            {
-                ApplyPropertyBlockWithFinalIntensity(meshRenderer, props);
+                ApplyPropertyBlockWithFinalIntensity(meshRenderer, _props);
             }
         }
 

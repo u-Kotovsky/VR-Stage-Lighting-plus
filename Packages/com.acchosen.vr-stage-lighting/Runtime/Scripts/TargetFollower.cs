@@ -1,5 +1,4 @@
-﻿
-using UnityEngine;
+﻿using UnityEngine;
 #if UDONSHARP
 using UdonSharp;
 using VRC.SDKBase;
@@ -12,24 +11,26 @@ using UdonSharpEditor;
 
 namespace VRSL
 {
+    public class TargetFollower : 
 #if UDONSHARP
-    public class TargetFollower : UdonSharpBehaviour
+    UdonSharpBehaviour
 #else
-    public class TargetFollower : MonoBehaviour
+    MonoBehaviour
 #endif
     {
         [Tooltip ("Enable this to follow whoever owns this object. Change the owner of this object to change who this object follows.")]
         public bool followOwner;
 
 #if UDONSHARP
-        void Update() 
+        private void Update() 
         {
-            if (Networking.GetOwner(this.gameObject) != null && followOwner)
+            if (Networking.GetOwner(gameObject) != null && followOwner)
             {
-                this.transform.position = Networking.GetOwner(this.gameObject).GetPosition();
+                transform.position = Networking.GetOwner(gameObject).GetPosition();
             }
         }
 #endif
+        
 #if UNITY_EDITOR && !COMPILER_UDONSHARP
             private void OnDrawGizmos()
             {

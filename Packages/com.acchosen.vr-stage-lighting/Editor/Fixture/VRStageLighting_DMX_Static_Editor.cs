@@ -17,18 +17,6 @@ namespace VRSL.EditorScripts
         private readonly BitArray _foldouts = GetBitArray(16, true);
         private VRSL_LocalUIControlPanel _panel;
 
-        private static BitArray GetBitArray(int size, bool value = false)
-        {
-            var bitArray = new BitArray(new bool[size]);
-
-            for (var i = 0; i < bitArray.Count; i++)
-            {
-                bitArray[i] = value;
-            }
-
-            return bitArray;
-        }
-
         public void OnEnable()
         {
             EditorApplication.hierarchyChanged += HierarchyChanged;
@@ -69,19 +57,9 @@ namespace VRSL.EditorScripts
             }
             
             var isEmpty = fixture.objRenderers.Any(x => x == null);
-
             if (!isEmpty)
             {
-                fixture._ResetProps();
-                
-                if (Application.isPlaying)
-                {
-                    fixture._UpdateInstancedProperties();
-                }
-                else
-                {
-                    fixture._UpdateInstancedPropertiesSansDMX();
-                }
+                fixture._UpdateInstancedProperties(Application.isPlaying);
             }
         }
 

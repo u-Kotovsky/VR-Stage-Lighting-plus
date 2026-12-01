@@ -1,5 +1,4 @@
 ﻿using UnityEngine;
-//using UnityEngine.UI;
 
 #if UDONSHARP
 using UdonSharp;
@@ -21,14 +20,14 @@ namespace VRSL
 {
 #if UDONSHARP
     [UdonBehaviourSyncMode(BehaviourSyncMode.None)]
-    public class VRStageLighting_AudioLink_Laser : UdonSharpBehaviour
+#endif
+    public class VRStageLighting_AudioLink_Laser : 
+#if UDONSHARP
+        UdonSharpBehaviour
 #else
-    public class VRStageLighting_AudioLink_Laser : MonoBehaviour
+        MonoBehaviour
 #endif
     {
-
-        //////////////////Public Variables////////////////////
-
         [Header("Audio Link Settings")]
         [SerializeField,
          Tooltip("Enable or disable Audio Link Reaction for this fixture.")
@@ -37,11 +36,6 @@ namespace VRSL
 #endif
         ]
         private bool enableAudioLink;
-
-
-        //[Tooltip("The Audio Link Script to react to.")]
-        //public AudioLink audioLink;
-
 
         [SerializeField,
          Tooltip("The frequency band of the spectrum to react to.")
@@ -62,7 +56,7 @@ namespace VRSL
 
 
         [SerializeField, Range(1.0f, 15.0f),
-         Tooltip("Multiplier for the sensativity of the reaction.")
+         Tooltip("Multiplier for the sensitivity of the reaction.")
 #if UDONSHARP
         ,FieldChangeCallback(nameof(BandMultiplier))
 #endif
@@ -169,7 +163,7 @@ namespace VRSL
             ,FieldChangeCallback(nameof(ConeFlatness))
 #endif
         ]
-        private float coneFlatness = 0.0f;
+        private float coneFlatness;
 
         [SerializeField, Range(-90.0f, 90.0f),
          Tooltip("X rotation coffset for cone")
@@ -177,7 +171,7 @@ namespace VRSL
             ,FieldChangeCallback(nameof(ConeXRotation))
 #endif
         ]
-        private float coneXRotation = 0.0f; 
+        private float coneXRotation; 
 
         [SerializeField, Range(-90.0f, 90.0f),
          Tooltip("Y rotation offset for cone")
@@ -185,7 +179,7 @@ namespace VRSL
             ,FieldChangeCallback(nameof(ConeYRotation))
 #endif
         ]
-        private float coneYRotation = 0.0f;
+        private float coneYRotation;
 
         [SerializeField, Range(-90.0f, 90.0f),
          Tooltip("Z rotation offset for cone")
@@ -193,7 +187,7 @@ namespace VRSL
             ,FieldChangeCallback(nameof(ConeZRotation))
 #endif
         ]
-        private float coneZRotation = 0.0f;  
+        private float coneZRotation;  
 
         [SerializeField, Range(4.0f, 68f),
          Tooltip("Number of laser beams in cone")
@@ -217,552 +211,293 @@ namespace VRSL
             ,FieldChangeCallback(nameof(LaserScroll))
 #endif
         ]
-        private float laserScroll = 0.0f; 
+        private float laserScroll; 
 
 
         [Header("Mesh Settings")]
         [Tooltip ("The meshes used to make up the light. You need atleast 1 mesh in this group for the script to work properly.")]
         public MeshRenderer[] objRenderers;
-
-
-        private float previousConeWidth, previousConeLength, previousGlobalIntensity, previousFinalIntensity, previousConeFlatness, previousConeXRotation, previousConeYRotation, previousConeZRotation, previousLaserThickness, previousLaserScroll;
-        private int previousLaserCount;
-        private Color previousColorTint;
-        MaterialPropertyBlock props;
+        
+        private MaterialPropertyBlock _props;
 
         [HideInInspector]
         public bool foldout;
 
-
-
-        ////////////////////////////////////////////////////////////////////////////////
-
         public bool EnableAudioLink
         {
-            get
-            {
-                return enableAudioLink;
-            }
+            get => enableAudioLink;
             set
             {
                 enableAudioLink = value;
-                _UpdateInstancedProperties();
+                _UpdateInstancedProperties(true);
             }
         }
 
         public bool ColorChord
         {
-            get
-            {
-                return enableColorChord;
-            }
+            get => enableColorChord;
             set
             {
                 enableColorChord = value;
-                _UpdateInstancedProperties();
+                _UpdateInstancedProperties(true);
             }
         }
 
         public AudioLinkBandState Band
         {
-            get
-            {
-                return band;
-            }
+            get => band;
             set
             {
                 band = value;
-                _UpdateInstancedProperties();
+                _UpdateInstancedProperties(true);
             }
         }
         public int Delay
         {
-            get
-            {
-                return delay;
-            }
+            get => delay;
             set
             {
                 delay = value;
-                _UpdateInstancedProperties();
+                _UpdateInstancedProperties(true);
             }
         }
         public float BandMultiplier
         {
-            get
-            {
-                return bandMultiplier;
-            }
+            get => bandMultiplier;
             set
             {
                 bandMultiplier = value;
-                _UpdateInstancedProperties();
+                _UpdateInstancedProperties(true);
             }
         }
-            public Color LightColorTint
+        public Color LightColorTint
         {
-            get
-            {
-                return lightColorTint;
-            }
+            get => lightColorTint;
             set
             {
-                previousColorTint = lightColorTint;
                 lightColorTint = value;
-                _UpdateInstancedProperties();
+                _UpdateInstancedProperties(true);
             }
         }
         public float ConeWidth
         {
-            get
-            {
-                return coneWidth;
-            }
+            get => coneWidth;
             set
             {
-                previousConeWidth = coneWidth;
                 coneWidth = value;
-                _UpdateInstancedProperties();
+                _UpdateInstancedProperties(true);
             }
         }
         public float ConeLength
         {
-            get
-            {
-                return coneLength;
-            }
+            get => coneLength;
             set
             {
-                previousConeLength = coneLength;
                 coneLength = value;
-                _UpdateInstancedProperties();
+                _UpdateInstancedProperties(true);
             }
         }
         public float GlobalIntensity
         {
-            get
-            {
-                return globalIntensity;
-            }
+            get => globalIntensity;
             set
             {
-                previousGlobalIntensity = globalIntensity;
                 globalIntensity = value;
-                _UpdateInstancedProperties();
+                _UpdateInstancedProperties(true);
             }
         }
         public float FinalIntensity
         {
-            get
-            {
-                return finalIntensity;
-            }
+            get => finalIntensity;
             set
             {
-                previousFinalIntensity = finalIntensity;
                 finalIntensity = value;
-                _UpdateInstancedProperties();
+                _UpdateInstancedProperties(true);
             }
         }
         
         public float ConeFlatness
         {
-            get
-            {
-                return coneFlatness;
-            }
+            get => coneFlatness;
             set
             {
-                previousConeFlatness = coneFlatness;
                 coneFlatness = value;
-                _UpdateInstancedProperties();
+                _UpdateInstancedProperties(true);
             }
         }
         public float ConeXRotation
         {
-            get
-            {
-                return coneXRotation;
-            }
+            get => coneXRotation;
             set
             {
-                previousConeXRotation = coneXRotation;
                 coneXRotation = value;
-                _UpdateInstancedProperties();
+                _UpdateInstancedProperties(true);
             }
         }
         public float ConeYRotation
         {
-            get
-            {
-                return coneYRotation;
-            }
+            get => coneYRotation;
             set
             {
-                previousConeYRotation = coneYRotation;
                 coneYRotation = value;
-                _UpdateInstancedProperties();
+                _UpdateInstancedProperties(true);
             }
         }
         public float ConeZRotation
         {
-            get
-            {
-                return coneZRotation;
-            }
+            get => coneZRotation;
             set
             {
-                previousConeZRotation = coneZRotation;
                 coneZRotation = value;
-                _UpdateInstancedProperties();
+                _UpdateInstancedProperties(true);
             }
         }
         public int LaserCount
         {
-            get
-            {
-                return laserCount;
-            }
+            get => laserCount;
             set
             {
-                previousLaserCount = laserCount;
                 laserCount = value;
-                _UpdateInstancedProperties();
+                _UpdateInstancedProperties(true);
             }
         }
         public float LaserThickness
         {
-            get
-            {
-                return laserThickness;
-            }
+            get => laserThickness;
             set
             {
-                previousLaserThickness = laserThickness;
                 laserThickness = value;
-                _UpdateInstancedProperties();
+                _UpdateInstancedProperties(true);
             }
         }
         public float LaserScroll
         {
-            get
-            {
-                return laserScroll;
-            }
+            get => laserScroll;
             set
             {
-                previousLaserScroll = laserScroll;
                 laserScroll = value;
-                _UpdateInstancedProperties();
+                _UpdateInstancedProperties(true);
             }
         }
         public bool ColorTextureSampling
         {
-            get
-            {
-                return enableColorTextureSampling;
-            }
+            get => enableColorTextureSampling;
             set
             {
                 enableColorTextureSampling = value;
-                _UpdateInstancedProperties();
+                _UpdateInstancedProperties(true);
             }
         }
         public bool TraditionalColorTextureSampling
         {
-            get
-            {
-                return traditionalColorTextureSampling;
-            }
+            get => traditionalColorTextureSampling;
             set
             {
                 traditionalColorTextureSampling = value;
-                _UpdateInstancedProperties();
+                _UpdateInstancedProperties(true);
             }
         }
         public Vector2 TextureSamplingCoordinates
         {
-            get
-            {
-                return textureSamplingCoordinates;
-            }
+            get => textureSamplingCoordinates;
             set
             {
                 textureSamplingCoordinates = value;
-                _UpdateInstancedProperties();
+                _UpdateInstancedProperties(true);
             }
         }
 
         public bool ThemeColorSampling
+        {
+            get => enableThemeColorSampling;
+            set
             {
-                get
-                {
-                    return enableThemeColorSampling;
-                }
-                set
-                {
-                    enableThemeColorSampling = value;
-                    _UpdateInstancedProperties();
-                }
+                enableThemeColorSampling = value;
+                _UpdateInstancedProperties(true);
             }
-            public int ThemeColorTarget
+        }
+        public int ThemeColorTarget
+        {
+            get => themeColorTarget;
+            set
             {
-                get
-                {
-                    return themeColorTarget;
-                }
-                set
-                {
-                    themeColorTarget = value;
-                    _UpdateInstancedProperties();
-                }
-
+                themeColorTarget = value;
+                _UpdateInstancedProperties(true);
             }
-
-        ///////////////////////////////////////////////////////////
-
-        void OnEnable() 
-        {
-            Init(true);
         }
+        
+        private void OnEnable() => Init(true);
 
-        void Start()
+        private void Start() => Init(true);
+        
+        public void _UpdateInstancedProperties(bool withAudioLink)
         {
-            Init(true);
-        }
-
-        public void _SetProps()
-        {
-            props = new MaterialPropertyBlock();
-        }
-        public void _UpdateInstancedProperties()
-        {
-            if(props == null)
+            if (objRenderers == null || objRenderers.Length <= 0)
             {
-                if(objRenderers.Length > 0 && objRenderers[0] != null)
-                {
-                    _SetProps();
-                }
-                else
-                {
-                    Debug.Log("Please add atleast one fixture renderer.");
-                    return;
-                }
-            }
-            //AudioLink Stuff
-            props.SetFloat("_EnableAudioLink", enableAudioLink == true ? 1.0f : 0.0f);
-            props.SetInt("_EnableColorChord", enableColorChord == true ? 1 : 0);
-            //props.SetFloat("_NumBands", spectrumBands.Length);
-            props.SetFloat("_Delay", delay);
-            props.SetFloat("_BandMultiplier", bandMultiplier);
-            int b = (int) band;
-            float ba = 1.0f * b;
-            props.SetFloat("_Band", ba);
-            //Color Texture Sampling
-            props.SetFloat("_TextureColorSampleX", textureSamplingCoordinates.x);
-            props.SetFloat("_TextureColorSampleY", textureSamplingCoordinates.y);
-            props.SetInt("_EnableColorTextureSample", enableColorTextureSampling == true ? 1 : 0);
-            props.SetInt("_UseTraditionalSampling", traditionalColorTextureSampling == true ? 1 : 0);
-            props.SetInt("_EnableThemeColorSampling", enableThemeColorSampling == true ? 1 : 0);
-            props.SetInt("_ThemeColorTarget", themeColorTarget);
-            //General Light Stuff
-            props.SetColor("_Emission", lightColorTint);
-            props.SetFloat("_VertexConeWidth", coneWidth);
-            props.SetFloat("_GlobalIntensity", globalIntensity);
-            props.SetFloat("_FinalIntensity", finalIntensity);
-            props.SetFloat("_VertexConeLength", coneLength);
-            props.SetFloat("_ZConeFlatness", coneFlatness);
-            props.SetFloat("_XRotation", coneXRotation);
-            props.SetFloat("_YRotation", coneYRotation);
-            props.SetFloat("_ZRotation", coneZRotation);
-            props.SetInt("_LaserCount", laserCount);
-            props.SetFloat("_LaserThickness", laserThickness);
-            props.SetFloat("_Scroll", laserScroll);
-            // for(int i = 0; i < objRenderers.Length; i++)
-            // {
-            //     objRenderers[i].SetPropertyBlock(props);
-            // }
-            switch(objRenderers.Length)
-            {
-                case 1:
-                    if(objRenderers[0])
-                        objRenderers[0].SetPropertyBlock(props);
-                    break;
-                case 2:
-                    if(objRenderers[0])
-                        objRenderers[0].SetPropertyBlock(props);
-                    if(objRenderers[1])
-                        objRenderers[1].SetPropertyBlock(props);
-                    break;
-                case 3:
-                    if(objRenderers[0])
-                        objRenderers[0].SetPropertyBlock(props);
-                    if(objRenderers[1])
-                        objRenderers[1].SetPropertyBlock(props);
-                    if(objRenderers[2])
-                        objRenderers[2].SetPropertyBlock(props);
-                    break;
-                case 4:
-                    if(objRenderers[0])
-                        objRenderers[0].SetPropertyBlock(props);
-                    if(objRenderers[1])
-                        objRenderers[1].SetPropertyBlock(props);
-                    if(objRenderers[2])
-                        objRenderers[2].SetPropertyBlock(props);
-                    if(objRenderers[3])
-                        objRenderers[3].SetPropertyBlock(props);
-                    break;
-                case 5:
-                    if(objRenderers[0])
-                        objRenderers[0].SetPropertyBlock(props);
-                    if(objRenderers[1])
-                        objRenderers[1].SetPropertyBlock(props);
-                    if(objRenderers[2])
-                        objRenderers[2].SetPropertyBlock(props);
-                    if(objRenderers[3])
-                        objRenderers[3].SetPropertyBlock(props);
-                    if(objRenderers[4])
-                        objRenderers[4].SetPropertyBlock(props);
-                    break;
-                default:
-                    Debug.Log("Too many mesh renderers for this fixture!");
-                    break;   
-            }  
-        }
-
-        public void _UpdateInstancedPropertiesSansAudioLink()
-        {
-            if(props == null)
-            {
-                if(objRenderers.Length > 0 && objRenderers[0] != null)
-                {
-                    _SetProps();
-                }
-            }
-            //AudioLink Stuff
-            props.SetFloat("_EnableAudioLink", 0.0f);
-            props.SetInt("_EnableColorChord", 0);
-            //props.SetFloat("_NumBands", spectrumBands.Length);
-            props.SetFloat("_Delay", delay);
-            props.SetFloat("_BandMultiplier", bandMultiplier);
-            int b = (int) band;
-            float ba = 1.0f * b;
-            props.SetFloat("_Band", ba);
-            //Color Texture Sampling
-            props.SetFloat("_TextureColorSampleX", textureSamplingCoordinates.x);
-            props.SetFloat("_TextureColorSampleY", textureSamplingCoordinates.y);
-            props.SetInt("_EnableColorTextureSample", enableColorTextureSampling == true ? 1 : 0);
-            props.SetInt("_UseTraditionalSampling", traditionalColorTextureSampling == true ? 1 : 0);
-            props.SetInt("_EnableThemeColorSampling", enableThemeColorSampling == true ? 1 : 0);
-            props.SetInt("_ThemeColorTarget", themeColorTarget);
-            //General Light Stuff
-            props.SetColor("_Emission", lightColorTint);
-            props.SetFloat("_VertexConeWidth", coneWidth);
-            props.SetFloat("_GlobalIntensity", globalIntensity);
-            props.SetFloat("_FinalIntensity", finalIntensity);
-            props.SetFloat("_VertexConeLength", coneLength);
-            props.SetFloat("_ZConeFlatness", coneFlatness);
-            props.SetFloat("_XRotation", coneXRotation);
-            props.SetFloat("_YRotation", coneYRotation);
-            props.SetFloat("_ZRotation", coneZRotation);
-            props.SetInt("_LaserCount", laserCount);
-            props.SetFloat("_LaserThickness", laserThickness);
-            props.SetFloat("_Scroll", laserScroll);
-            // for(int i = 0; i < objRenderers.Length; i++)
-            // {
-            //     objRenderers[i].SetPropertyBlock(props);
-            // }
-            switch(objRenderers.Length)
-            {
-                case 1:
-                    if(objRenderers[0])
-                        objRenderers[0].SetPropertyBlock(props);
-                    break;
-                case 2:
-                    if(objRenderers[0])
-                        objRenderers[0].SetPropertyBlock(props);
-                    if(objRenderers[1])
-                        objRenderers[1].SetPropertyBlock(props);
-                    break;
-                case 3:
-                    if(objRenderers[0])
-                        objRenderers[0].SetPropertyBlock(props);
-                    if(objRenderers[1])
-                        objRenderers[1].SetPropertyBlock(props);
-                    if(objRenderers[2])
-                        objRenderers[2].SetPropertyBlock(props);
-                    break;
-                case 4:
-                    if(objRenderers[0])
-                        objRenderers[0].SetPropertyBlock(props);
-                    if(objRenderers[1])
-                        objRenderers[1].SetPropertyBlock(props);
-                    if(objRenderers[2])
-                        objRenderers[2].SetPropertyBlock(props);
-                    if(objRenderers[3])
-                        objRenderers[3].SetPropertyBlock(props);
-                    break;
-                case 5:
-                    if(objRenderers[0])
-                        objRenderers[0].SetPropertyBlock(props);
-                    if(objRenderers[1])
-                        objRenderers[1].SetPropertyBlock(props);
-                    if(objRenderers[2])
-                        objRenderers[2].SetPropertyBlock(props);
-                    if(objRenderers[3])
-                        objRenderers[3].SetPropertyBlock(props);
-                    if(objRenderers[4])
-                        objRenderers[4].SetPropertyBlock(props);
-                    break;
-                default:
-                    Debug.Log("Too many mesh renderers for this fixture!");
-                    break;  
-            }  
-        }
-        void Init(bool withAL)
-        {
-            if(objRenderers[0] == null)
-            {
+                Debug.LogError("Please add at least one fixture renderer.");
                 return;
             }
-            if(objRenderers.Length > 0)
+            
+            _props = new MaterialPropertyBlock();
+            
+            //AudioLink Stuff
+            _props.SetFloat("_EnableAudioLink", withAudioLink && enableAudioLink ? 1.0f : 0.0f);
+            _props.SetInt("_EnableColorChord", withAudioLink && enableColorChord ? 1 : 0);
+            //props.SetFloat("_NumBands", spectrumBands.Length);
+            _props.SetFloat("_Delay", delay);
+            _props.SetFloat("_BandMultiplier", bandMultiplier);
+            _props.SetFloat("_Band", 1.0f * (int)band);
+            //Color Texture Sampling
+            _props.SetFloat("_TextureColorSampleX", textureSamplingCoordinates.x);
+            _props.SetFloat("_TextureColorSampleY", textureSamplingCoordinates.y);
+            _props.SetInt("_EnableColorTextureSample", enableColorTextureSampling ? 1 : 0);
+            _props.SetInt("_UseTraditionalSampling", traditionalColorTextureSampling ? 1 : 0);
+            _props.SetInt("_EnableThemeColorSampling", enableThemeColorSampling ? 1 : 0);
+            _props.SetInt("_ThemeColorTarget", themeColorTarget);
+            //General Light Stuff
+            _props.SetColor("_Emission", lightColorTint);
+            _props.SetFloat("_VertexConeWidth", coneWidth);
+            _props.SetFloat("_GlobalIntensity", globalIntensity);
+            _props.SetFloat("_FinalIntensity", finalIntensity);
+            _props.SetFloat("_VertexConeLength", coneLength);
+            _props.SetFloat("_ZConeFlatness", coneFlatness);
+            _props.SetFloat("_XRotation", coneXRotation);
+            _props.SetFloat("_YRotation", coneYRotation);
+            _props.SetFloat("_ZRotation", coneZRotation);
+            _props.SetInt("_LaserCount", laserCount);
+            _props.SetFloat("_LaserThickness", laserThickness);
+            _props.SetFloat("_Scroll", laserScroll);
+            
+            foreach (var meshRenderer in objRenderers)
             {
-                _SetProps();
-                previousColorTint = lightColorTint;
-                previousConeWidth = coneWidth;
-                previousConeLength = coneLength;
-                previousGlobalIntensity = globalIntensity;
-                previousFinalIntensity = finalIntensity;
-                if(withAL)
-                {
-                    _UpdateInstancedProperties();
-                }
-                else
-                {
-                    _UpdateInstancedPropertiesSansAudioLink();
-                }
+                meshRenderer.SetPropertyBlock(_props);
             }
-            else
+        }
+
+        private void Init(bool withAudioLink)
+        {
+            if (objRenderers == null || objRenderers.Length <= 0)
             {
-                Debug.Log("Please add atleast one fixture renderer.");
-                //enableInstancing = false;
+                Debug.LogError("Please add at least one fixture renderer.");
+                return;
             }
+            
+            _UpdateInstancedProperties(withAudioLink);
         }
 
         #if !COMPILER_UDONSHARP && UNITY_EDITOR
-                void OnValidate()
+        private void OnValidate()
+        {
+            Event e = Event.current;
+    
+            if (e != null)
             {
-                Event e = Event.current;
-        
-                if (e != null)
+                if (e.type == EventType.ExecuteCommand && e.commandName == "Duplicate")
                 {
-                    if (e.type == EventType.ExecuteCommand && e.commandName == "Duplicate")
-                    {
-                        Init(false);
-                    }
+                    Init(false);
                 }
             }
+        }
         #endif
-
     }
 }
