@@ -133,18 +133,11 @@ namespace VRSL.EditorScripts
 
         public void LoadDmxFixtureData()
         {
-            if (data == null)
-            {
-                return;
-            }
-
-            if (data.Length <= 0)
-            {
-                return;
-            }
+            if (data == null || data.Length <= 0) return;
             
             var sceneObjects = GetAllObjectsOnlyInScene();
             var sceneFixtures = new List<VRStageLighting_DMX_Static>();
+            
             foreach(var go in sceneObjects)
             {
 #if UDONSHARP
@@ -201,6 +194,7 @@ namespace VRSL.EditorScripts
                             }
                         }
                     }
+                    
                     if (success)
                     {
                         var so = new SerializedObject(fixture);
@@ -301,13 +295,8 @@ namespace VRSL.EditorScripts
             
             foreach (var go in sceneObjects)
             {
-#if UDONSHARP
-                #pragma warning disable 0618 //suppressing obsoletion warnings
-                _panel = go.GetUdonSharpComponent<VRSL_LocalUIControlPanel>();
-                #pragma warning restore 0618
-#else
                 _panel = go.GetComponent<VRSL_LocalUIControlPanel>();
-#endif
+
                 if (_panel != null)
                 {
                     hasLocalPanel = true;
@@ -506,6 +495,7 @@ namespace VRSL.EditorScripts
             
             try
             {
+                // TODO: replace with new fixture definitions.
                 var fixDefAsset = (VRSL_FixtureDefinitions) AssetDatabase.LoadAssetAtPath(AssetDatabase.GUIDToAssetPath(_panel.fixtureDefGUID), typeof(VRSL_FixtureDefinitions));
                 var jsonFixtureData = new JSONDMXFixtureData[data.Length];
                 var definitions = fixDefAsset.GetNames();
@@ -537,7 +527,7 @@ namespace VRSL.EditorScripts
             }
         }
         
-        private string ToXMLTransformMatrix(Vector3 position, Vector3 rotation)
+        private static string ToXMLTransformMatrix(Vector3 position, Vector3 rotation)
         {
             var rotationMatrix = Matrix4x4.Rotate(Quaternion.Euler(rotation));
             var u = rotationMatrix.GetRow(0);
@@ -556,12 +546,12 @@ namespace VRSL.EditorScripts
             return output;
         }
 
-        private int GetAbsoluteDmxAddress(int universe, int channel)
+        private static int GetAbsoluteDmxAddress(int universe, int channel)
         {
             return ((universe-1) * 512) + channel;
         }
         
-        private XmlElement GenerateFixtureElement(XmlDocument doc, JSONDMXFixtureData fixtureData)
+        private static XmlElement GenerateFixtureElement(XmlDocument doc, JSONDMXFixtureData fixtureData)
         {
             var fixture = doc.CreateElement("Fixture");
             fixture.SetAttribute("uuid", Guid.NewGuid().ToString());
@@ -604,7 +594,7 @@ namespace VRSL.EditorScripts
             return fixture;
         }
         
-        private string GeneralSceneDescriptionXML(JSONDMXFixtureData[] fixtureData)
+        private static string GeneralSceneDescriptionXML(JSONDMXFixtureData[] fixtureData)
         {
             var output = string.Empty;
             
@@ -630,6 +620,7 @@ namespace VRSL.EditorScripts
 
                 layer.SetAttribute("name", "VRSL Main");
                 layer.SetAttribute("uuid", Guid.NewGuid().ToString());
+                
                 var childList = xdoc.CreateElement("ChildList");
             
                 foreach(var fixture in fixtureData)
@@ -661,7 +652,7 @@ namespace VRSL.EditorScripts
             return output;
         }
 
-        private bool CapContains(string source, string toCheck, StringComparison comp)
+        private static bool CapContains(string source, string toCheck, StringComparison comp)
         {
             return source?.IndexOf(toCheck, comp) >= 0;
         }
@@ -678,6 +669,7 @@ namespace VRSL.EditorScripts
 
                 var gdtf = xdoc.CreateElement("GDTF");
                 gdtf.SetAttribute("DataVersion", "1.1");
+                
                 var fixtureType = xdoc.CreateElement("FixtureType");
                 fixtureType.SetAttribute("Name", fixtureName);
                 fixtureType.SetAttribute("ShortName", fixtureName);
@@ -700,27 +692,29 @@ namespace VRSL.EditorScripts
                 
                 foreach (var c in channels)
                 {
-                    if(!hasMovement && (CapContains(c,"pan",comp) || CapContains(c,"tilt",comp) || CapContains(c,"movement",comp) || CapContains(c,"rotate",comp)))
+                    if(!hasMovement && (CapContains(c,"pan", comp) || CapContains(c,"tilt", comp) || CapContains(c,"movement", comp) || 
+                                        CapContains(c,"rotate",comp)))
                     {
                         hasMovement = true;
                         continue;
                     }
-                    if(!hasRGB && (CapContains(c,"red",comp) || CapContains(c,"green",comp) || CapContains(c,"blue",comp) || CapContains(c,"gradient",comp) || CapContains(c,"colour",comp) || CapContains(c,"color",comp)))
+                    if(!hasRGB && (CapContains(c,"red", comp) || CapContains(c,"green", comp) || CapContains(c,"blue", comp) || 
+                                   CapContains(c,"gradient",comp) || CapContains(c,"colour",comp) || CapContains(c,"color",comp)))
                     {
                         hasRGB = true;
                         continue;
                     }
-                    if(!hasDimmer && (CapContains(c,"dimmer",comp) || CapContains(c,"intensity",comp) || CapContains(c,"power",comp)))
+                    if(!hasDimmer && (CapContains(c,"dimmer", comp) || CapContains(c,"intensity", comp) || CapContains(c,"power", comp)))
                     {
                         hasDimmer = true;
                         continue;
                     }
-                    if(!hasStrobe && (CapContains(c,"strobe",comp) || CapContains(c,"shutter",comp) || CapContains(c,"flash",comp)))
+                    if(!hasStrobe && (CapContains(c,"strobe", comp) || CapContains(c,"shutter", comp) || CapContains(c,"flash", comp)))
                     {
                         hasStrobe = true;
                         continue;
                     }
-                    if(!hasZoom && (CapContains(c,"zoom",comp) || CapContains(c,"focus",comp) || CapContains(c,"cone",comp)))
+                    if(!hasZoom && (CapContains(c,"zoom", comp) || CapContains(c,"focus", comp) || CapContains(c,"cone", comp)))
                     {
                         hasZoom = true;
                         continue;
@@ -758,6 +752,7 @@ namespace VRSL.EditorScripts
 
                     featureGroups.AppendChild(featureGroupMovement);
                 }
+                
                 if(hasRGB)
                 {
                     var featureGroupRGB = xdoc.CreateElement("FeatureGroup");
@@ -766,13 +761,15 @@ namespace VRSL.EditorScripts
 
                     var featureRGB = xdoc.CreateElement("Feature");    
                     featureRGB.SetAttribute("Name", "RGB");
+                    featureGroupRGB.AppendChild(featureRGB);
+                    
                     var featureColor = xdoc.CreateElement("Feature");    
                     featureColor.SetAttribute("Name", "Color");
-                    featureGroupRGB.AppendChild(featureRGB);
                     featureGroupRGB.AppendChild(featureColor);   
 
                     featureGroups.AppendChild(featureGroupRGB);      
                 }
+                
                 if (hasDimmer)
                 {
                     var featureGroupDimmer = xdoc.CreateElement("FeatureGroup");
@@ -781,10 +778,11 @@ namespace VRSL.EditorScripts
 
                     var featureDimmer = xdoc.CreateElement("Feature");    
                     featureDimmer.SetAttribute("Name", "Dimmer");
-                    featureGroupDimmer.AppendChild(featureDimmer); 
-
+                    featureGroupDimmer.AppendChild(featureDimmer);
+                    
                     featureGroups.AppendChild(featureGroupDimmer);                      
                 }
+                
                 if (hasStrobe)
                 {
                     var featureGroupStrobe = xdoc.CreateElement("FeatureGroup");
@@ -797,6 +795,7 @@ namespace VRSL.EditorScripts
 
                     featureGroups.AppendChild(featureGroupStrobe);                          
                 }
+                
                 if (hasZoom)
                 {
                     var featureGroupZoom = xdoc.CreateElement("FeatureGroup");
@@ -809,6 +808,7 @@ namespace VRSL.EditorScripts
 
                     featureGroups.AppendChild(featureGroupZoom);                            
                 }
+                
                 if (hasGobo)
                 {
                     var featureGroupGobo = xdoc.CreateElement("FeatureGroup");
@@ -821,6 +821,7 @@ namespace VRSL.EditorScripts
 
                     featureGroups.AppendChild(featureGroupGobo);                       
                 }
+                
                 if (hasLaserBeam)
                 {
                     var featureGroupLaser= xdoc.CreateElement("FeatureGroup");
@@ -833,6 +834,7 @@ namespace VRSL.EditorScripts
 
                     featureGroups.AppendChild(featureGroupLaser);  
                 }
+                
                 if (hasFog)
                 {
                     var featureGroupFog = xdoc.CreateElement("FeatureGroup");
@@ -1033,7 +1035,6 @@ namespace VRSL.EditorScripts
                 #endregion
 
                 var dmxModes = xdoc.CreateElement("DMXModes");
-
                 var models = xdoc.CreateElement("Models");
                 var model = xdoc.CreateElement("Model");
                 model.SetAttribute("Name", "Base");
@@ -1059,7 +1060,7 @@ namespace VRSL.EditorScripts
                     for(var i = 0; i < numOfGobos; i++)
                     {
                         var slot = xdoc.CreateElement("Slot");
-                        if(i > 0)
+                        if (i > 0)
                         {
                             slotName = "Gobo " + i;
                         }
@@ -1186,7 +1187,7 @@ namespace VRSL.EditorScripts
                             if (j > 0)
                             {
                                 goboName = "Gobo " + j;
-                                fromVal += Mathf.FloorToInt(255 / numOfGobos);
+                                fromVal += Mathf.FloorToInt(255f / numOfGobos);
                             }
                             channelSet.SetAttribute("Name", goboName);
                             channelSet.SetAttribute("DMXFrom", fromVal + "/1");
@@ -1224,6 +1225,7 @@ namespace VRSL.EditorScripts
         {
             if (!CheckForLocalPanel()) return;
             
+            // TODO: use new fixture definitions
             var fixDefAsset = (VRSL_FixtureDefinitions) AssetDatabase.LoadAssetAtPath(AssetDatabase.GUIDToAssetPath(_panel.fixtureDefGUID), typeof(VRSL_FixtureDefinitions));
             var jsonFixtureData = new JSONDMXFixtureData[data.Length];
             var definitions = fixDefAsset.GetNames();
@@ -1243,6 +1245,7 @@ namespace VRSL.EditorScripts
                 File.Delete(filePath);
                 Debug.LogWarning($"{Prefix}: File '{filePath}' already exists, overwriting.");
             }
+            
             using (var fileStream = new FileStream(filePath, FileMode.CreateNew))
             {
                 using (var archive = new ZipArchive(fileStream, ZipArchiveMode.Create, true))
@@ -1270,7 +1273,7 @@ namespace VRSL.EditorScripts
                                 using (var fixDefZipStream = descriptionEntry.Open())
                                 {
                                     fixDefZipStream.Write(descriptionBytes, 0, descriptionBytes.Length);
-                                } 
+                                }
                                 using (var zipStream = fixDefEntry.Open())
                                 {
                                     defArchive.Dispose();
@@ -1283,7 +1286,9 @@ namespace VRSL.EditorScripts
                     }
                 }
             }
+            
             AssetDatabase.Refresh();
+            
             Debug.Log($"{Prefix}: Successfully Exported MVR File");
         }
     }

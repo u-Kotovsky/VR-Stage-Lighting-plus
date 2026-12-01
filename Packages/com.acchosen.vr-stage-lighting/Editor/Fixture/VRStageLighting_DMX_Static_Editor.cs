@@ -42,7 +42,7 @@ namespace VRSL.EditorScripts
             _panel = component;
         }
         
-        private void UpdateSettings(VRStageLighting_DMX_Static fixture)
+        private static void UpdateSettings(VRStageLighting_DMX_Static fixture)
         {
             if (fixture == null)
             {
