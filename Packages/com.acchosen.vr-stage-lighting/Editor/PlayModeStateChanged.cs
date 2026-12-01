@@ -45,16 +45,10 @@ namespace VRSL.EditorScripts
         [RuntimeInitializeOnLoadMethod]
         private static void LoadFixtureSettings()
         {
-            //var staticLights = Object.GetUdonSharpComponentsInChildren<VRStageLighting_RAW_Static>();
             var audioLinkLights = Object.FindObjectsOfType<VRStageLighting_AudioLink_Static>();
-            //var animatedLights = Object.FindObjectsOfType<VRStageLighting_Animated_Static>();
             var dmxLights = Object.FindObjectsOfType<VRStageLighting_DMX_Static>();
-            //var rawLasers = Object.FindObjectsOfType<VRStageLighting_RAW_Laser>();
             var audioLinkLasers = Object.FindObjectsOfType<VRStageLighting_AudioLink_Laser>();
-            //var dmxLights = Object.FindObjectsOfType<VRStageLighting_DMX_Static>();
             var controlPanels = Object.FindObjectsOfType<VRSL_LocalUIControlPanel>();
-        
-            Debug.Log($"{dmxLights.Length} {audioLinkLights.Length} {audioLinkLasers.Length}");
             
             foreach (VRStageLighting_DMX_Static fixture in dmxLights)
             {
