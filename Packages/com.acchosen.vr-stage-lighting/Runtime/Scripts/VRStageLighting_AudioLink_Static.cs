@@ -500,7 +500,9 @@ namespace VRSL
             //props.SetFloat("_NumBands", spectrumBands.Length);
             _props.SetFloat("_Delay", delay);
             _props.SetFloat("_BandMultiplier", bandMultiplier);
-            _props.SetFloat("_Band", 1.0f * (int)band);
+            int bandInteger = (int)band;
+            float bandFloat = 1.0f * bandInteger;
+            _props.SetFloat("_Band", bandFloat);
             //Movement Stuff
             // props.SetInt("_PanInvert", invertPan ? 1 : 0);
             // props.SetInt("_TiltInvert", invertTilt ? 1 : 0);

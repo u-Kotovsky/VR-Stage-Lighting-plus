@@ -446,7 +446,9 @@ namespace VRSL
             //props.SetFloat("_NumBands", spectrumBands.Length);
             _props.SetFloat("_Delay", delay);
             _props.SetFloat("_BandMultiplier", bandMultiplier);
-            _props.SetFloat("_Band", 1.0f * (int)band);
+            int bandInteger = (int)band;
+            float bandFloat = 1.0f * bandInteger;
+            _props.SetFloat("_Band", bandFloat);
             //Color Texture Sampling
             _props.SetFloat("_TextureColorSampleX", textureSamplingCoordinates.x);
             _props.SetFloat("_TextureColorSampleY", textureSamplingCoordinates.y);
