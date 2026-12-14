@@ -30,8 +30,8 @@ Shader "VRSL/DMX CRTs/DMXParameters"
             sampler2D _ParameterMap;
             sampler2D _DMXTexture;
 
-            #define OUTPUT_W 128
-            #define OUTPUT_H 128
+            #define OUTPUT_W 128.0
+            #define OUTPUT_H 128.0
             #define MAX_CHANNELS (OUTPUT_W * OUTPUT_H)
             
             uint2 getCoords(uint offset, uint2 start)
@@ -61,13 +61,18 @@ Shader "VRSL/DMX CRTs/DMXParameters"
                 
                 float2 inUV = IN.localTexcoord;
                 uint2 texel = uint2(
-                    (uint)inUV.x * OUTPUT_W,
-                    (uint)inUV.y * OUTPUT_H);
+                    (uint)(inUV.x * OUTPUT_W),
+                    (uint)(inUV.y * OUTPUT_H));
                 
                 // Texels
                 uint2 fine_texel = getCoords(1, texel);
+                //return fine_texel.xxxx;
+                #if USE_ULTRA
                 uint2 ultra_texel = getCoords(2, texel);
+                #endif
+                #if USE_UBER
                 uint2 uber_texel = getCoords(3, texel);
+                #endif
                 
                 // bottom left corner: black, x: 0; y: 0
                 // bottom right corner: red, x: 1, y: 0
@@ -77,17 +82,21 @@ Shader "VRSL/DMX CRTs/DMXParameters"
                 
                 // UVs
                 float2 fine_uv = float2((float)fine_texel.x/OUTPUT_W, (float)fine_texel.y/OUTPUT_H);
-                float2 ultra_uv = float2((float)ultra_texel.x/OUTPUT_W, (float)ultra_texel.y/OUTPUT_H);
-                float2 uber_uv = float2((float)uber_texel.x/OUTPUT_W, (float)uber_texel.y/OUTPUT_H);
-                
-                // DMX Raw values
-                half4 coarse = tex2D(_DMXTexture, inUV.xy);
-                half4 fine = tex2D(_DMXTexture, fine_uv);//IN.localTexcoord.xy);
                 #if USE_ULTRA
-                half4 ultra = tex2D(_DMXTexture, ultra_uv);
+                float2 ultra_uv = float2((float)ultra_texel.x/OUTPUT_W, (float)ultra_texel.y/OUTPUT_H);
                 #endif
                 #if USE_UBER
-                half4 uber = tex2D(_DMXTexture, uber_uv);
+                float2 uber_uv = float2((float)uber_texel.x/OUTPUT_W, (float)uber_texel.y/OUTPUT_H);
+                #endif
+                
+                // DMX Raw values
+                float coarse = tex2D(_DMXTexture, inUV.xy).r;
+                float fine = tex2D(_DMXTexture, fine_uv).r;//IN.localTexcoord.xy);
+                #if USE_ULTRA
+                float ultra = tex2D(_DMXTexture, ultra_uv).r;
+                #endif
+                #if USE_UBER
+                float uber = tex2D(_DMXTexture, uber_uv).r;
                 #endif
                 
                 // Masking by map
@@ -102,14 +111,25 @@ Shader "VRSL/DMX CRTs/DMXParameters"
                 
                 // Calc channels
                 float value = coarse;
-                value += fine / 256.0;
+                
+                // Calculate fine channel using bit shifting (ty happyrobot33!)
+                uint inputValue = uint(round(value * 255.0));
+                inputValue = inputValue << 8;
+                uint fineValue = uint(round(fine * 255.0));
+                inputValue = inputValue + fineValue;
+                value = inputValue / 65535.;
+                
+                // todo: implement ultra
+                // todo: implement uber
+                
+                //value += fine / 255.0;
                 // I don't think this is a right way to calculate these values... poke me 
-                #if USE_ULTRA
-                value += ultra / 256.0 * 256.0;
-                #endif
-                #if USE_UBER
-                value += uber / 256.0 * 256.0 * 256.0;
-                #endif
+                //#if USE_ULTRA
+                //value += ultra / 256.0 * 256.0;
+                //#endif
+                //#if USE_UBER
+                //value += uber / 256.0 * 256.0 * 256.0;
+                //#endif
             
                 return value;
             }
