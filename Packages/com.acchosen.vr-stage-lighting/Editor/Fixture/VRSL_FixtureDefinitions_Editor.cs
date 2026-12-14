@@ -25,7 +25,7 @@ namespace VRSL.EditorScripts
             serializedObject.Update();
             //EditorGUI.BeginChangeCheck();
             
-            if(_fixtureDefinitions != null && _definitions.isArray)
+            if(_fixtureDefinitions != null && _definitions != null && _definitions.isArray)
             {
                 var size = _definitions.arraySize;
                     

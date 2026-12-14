@@ -50,6 +50,23 @@ namespace VRSL.EditorScripts
                 .ToList();
         }
 
+        public static bool IsValidGuid(string guid, out string reason)
+        {
+            if (string.IsNullOrEmpty(guid))
+            {
+                reason = $"'{guid}' is null or empty";
+                return false;
+            }
+            if (string.IsNullOrWhiteSpace(guid))
+            {
+                reason = $"'{guid}' is null or whitespace";
+                return false;
+            }
+
+            reason = null;
+            return true;
+        }
+
         public static List<string> GetAllFixtureInfoNames()
         {
             return instance.Fixtures.Select(instanceFixture => instanceFixture.name).ToList();

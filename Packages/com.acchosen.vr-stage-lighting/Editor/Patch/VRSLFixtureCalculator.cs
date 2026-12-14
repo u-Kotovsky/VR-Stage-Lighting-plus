@@ -6,6 +6,7 @@ using System.Text;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.Serialization;
+using xyz;
 
 namespace VRSL.EditorScripts
 {
@@ -49,8 +50,11 @@ namespace VRSL.EditorScripts
         private bool _overrideStartChannel;
         private int _overrideStartChannelIndex;
         
+        private Vector2 _scrollPosition;
+        
         private void OnGUI()
         {
+            _scrollPosition = EditorGUILayout.BeginScrollView(_scrollPosition);
             EditorGUILayout.LabelField("VRSL Fixture Calculator", EditorStyles.boldLabel);
             EditorGUILayout.LabelField("Fixture count: " + _fixtureCount.ToString());
             EditorGUILayout.LabelField("Next free channel: " + GetNextAvailableChannel());
@@ -64,6 +68,17 @@ namespace VRSL.EditorScripts
             {
                 EditorGUILayout.PropertyField(fixtures);
                 so.ApplyModifiedProperties();
+                
+                if (GUILayout.Button("Get DMX Fixtures from scene"))
+                {
+                    //FindObjectsByType<VRStageLighting_DMX_Static>(FindObjectsSortMode.InstanceID)
+                    selectedFixtures = FindObjectsByType<VRStageLighting_DMX_Static>(FindObjectsSortMode.InstanceID).Where(x => x.enableDMXChannels).ToArray();
+                    selectedFixtures =
+                        HierarchicalSorting.Sort(
+                            FindObjectsByType<VRStageLighting_DMX_Static>(FindObjectsSortMode.InstanceID));
+                    //selectedFixtures = FindObjectsOfType<VRStageLighting_DMX_Static>().Where(x => x.enableDMXChannels).ToArray();
+                    so.Update();
+                }
 
                 if (selectedFixtures != null && selectedFixtures.Length > 0)
                 {
@@ -99,6 +114,7 @@ namespace VRSL.EditorScripts
             {
                 EditorGUILayout.LabelField("Selected fixtures are null.");
             }
+            EditorGUILayout.EndScrollView();
         }
 
         public static void AutoAssignChannels(VRStageLighting_DMX_Static[] selectedFixtures, int startIndex = 0)
@@ -156,6 +172,21 @@ namespace VRSL.EditorScripts
             var fixtureInfo = FixtureManager.GetFixtureInfoByGuid(fixtureToFit.fixtureInfoGuid);
             return NextFreeChannel(fixtureInfo.GetChannelWidth());
         }
+        
+        // https://discussions.unity.com/t/how-can-i-get-a-gameobject-scene-path-and-where-scene-path-come-from-in-gameobject-watch-panel/927839/4
+        private static string GetInScenePath(Transform transform)
+        {
+            var current = transform;
+            var inScenePath = new List<string> { current.name };
+            while (current != transform.root)
+            {
+                current = current.parent;
+                inScenePath.Add(current.name);
+            }
+            var sb = new StringBuilder();
+            foreach (var item in Enumerable.Reverse(inScenePath)) sb.Append($"\\{item}");
+            return sb.ToString().TrimStart('\\');
+        }
 
         public static int NextFreeChannel(int width = 0) // width - the fixture to fit in
         {
@@ -177,6 +208,13 @@ namespace VRSL.EditorScripts
             
             foreach (var fixture in fixtures)
             {
+                var fixtureInfoGuid = fixture.fixtureInfoGuid;
+                if (!FixtureManager.IsValidGuid(fixtureInfoGuid, out string reason))
+                {
+                    var path = GetInScenePath(fixture.transform);
+                    Debug.LogError($"Cannot calculate on '{path}' because: '{reason}'");
+                    continue;
+                }
                 var fixtureInfo = fixtureInfos[FixtureManager.GetFixtureIndexByGuid(fixture.fixtureInfoGuid)];
 
                 if (!UniqueFixtureDefinitions.Contains(fixtureInfo.GetGuid()))

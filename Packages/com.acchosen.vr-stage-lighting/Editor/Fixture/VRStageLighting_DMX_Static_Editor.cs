@@ -1,4 +1,5 @@
 #if !COMPILER_UDONSHARP && UNITY_EDITOR
+using System;
 using System.Collections;
 using System.Linq;
 using UnityEditor;
@@ -93,7 +94,8 @@ namespace VRSL.EditorScripts
                     // TODO: add "Upgrade button" 
                     // TODO: upgrade fixture from old version (pre-2.9)
                     bool validFixtureInfo = true;
-                    if (fixtureInfoGuidProperty.stringValue.Equals(string.Empty) && fixtureInfos != null &&
+                    if ((fixtureInfoGuidProperty.stringValue.Equals(string.Empty) ||
+                         fixtureInfoGuidProperty.stringValue == null) && fixtureInfos != null &&
                         fixtureInfos.Count > 0)
                     {
                         Debug.LogError($"{Prefix}: Fixture '{fixture.name}' had an empty GUID '{fixtureInfoGuidProperty.stringValue}'. Sets to default first available!");
@@ -141,17 +143,23 @@ namespace VRSL.EditorScripts
                             fixture.dmxUniverse, 1, VRSL_LocalUIControlPanel.MaxUniverseCount);
 
                     // Set next available channel shortcut
-                    EditorGUILayout.BeginHorizontal();
-                    GUI.enabled = false;
-                    EditorGUILayout.IntField("Next available channel", VRSLFixtureCalculator.NextFreeChannel(fixture));
-                    GUI.enabled = true;
-
-                    if (GUILayout.Button("Set", GUILayout.Width(40)))
+                    try
                     {
-                        VRSLFixtureCalculator.SetNextFreeChannel(fixture);
-                    }
-                    EditorGUILayout.EndHorizontal();
+                        EditorGUILayout.BeginHorizontal();
+                        GUI.enabled = false;
+                        EditorGUILayout.IntField("Next available channel", VRSLFixtureCalculator.NextFreeChannel(fixture));
+                        GUI.enabled = true;
 
+                        if (GUILayout.Button("Set", GUILayout.Width(40)))
+                        {
+                            VRSLFixtureCalculator.SetNextFreeChannel(fixture);
+                        }
+                        EditorGUILayout.EndHorizontal();
+                    }
+                    catch (Exception e)
+                    {
+                        Debug.LogException(e);
+                    }
                     GUI.enabled = false;
                     EditorGUILayout.IntField("Current channel", fixture.GlobalChannelIndex);
                     GUI.enabled = true;
