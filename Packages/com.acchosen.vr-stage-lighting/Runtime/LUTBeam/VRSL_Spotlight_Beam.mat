@@ -27,11 +27,11 @@ Material:
     serializedVersion: 3
     m_TexEnvs:
     - _GoboLUT:
-        m_Texture: {fileID: 18700000, guid: b2ea6717cf891f4438c3a438e732bae2, type: 2}
+        m_Texture: {fileID: 18700000, guid: 6c48e4548e0176c42a9c340c8d9a7703, type: 2}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _GoboTex:
-        m_Texture: {fileID: 18700000, guid: 5e766cac0d0f5074d9b96af808e37770, type: 2}
+        m_Texture: {fileID: 18700000, guid: e387627126f86df41b7bd0b4b2277f10, type: 2}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _Shadows:
@@ -62,7 +62,7 @@ Material:
     - _FadeDist: 1
     - _FadeMult: 1
     - _Falloff: 0
-    - _FarZ: 25
+    - _FarZ: 10
     - _FarZMaxZoom: 10
     - _FixtureBaseRotationY: 0
     - _FixtureMaxIntensity: 1

@@ -175,8 +175,8 @@ Shader "LUTBeam/VRSL Spotlight"
                 UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(o);
                 
                 uint dmx = getDMXChannel();
-                half zoom = isDMX() ? getValueAtCoords(dmx + 4, _Udon_DMXGridRenderTexture) : .5;
-                half dimmer = isDMX() ? getValueAtCoords(dmx + 5, _Udon_DMXGridRenderTexture) : 1.;
+                half zoom = isDMX() ? getValueAtCoords(dmx + 4, _Udon_DMXGridRenderTexture) : 0.0;
+                half dimmer = isDMX() ? getValueAtCoords(dmx + 5, _Udon_DMXGridRenderTexture) : 0.1;
                 half strobe = GetStrobeOutput(dmx);
                 float3 color = GetDMXColor(dmx);
                 
@@ -191,7 +191,7 @@ Shader "LUTBeam/VRSL Spotlight"
                 float zoomFade = lerp(1, 0.1, 1-pow(1-saturate(zoom*0.5), 5));
                 
                 zoom *= 75;
-                zoom += 10;
+                zoom += 2;
                 
                 // LUTBeamSimple.shader
                 //float ex = settings.nearSizeX*10 + tan(radians(max(settings.zoomX/2, 1))) * settings.farz;
