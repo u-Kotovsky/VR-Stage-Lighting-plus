@@ -15,7 +15,7 @@ namespace VRSL.EditorScripts
     {
         // TODO: expose functionality of baking to external scripts via static methods (dependency on editor window)
         private static FixtureTextureBaker _window;
-        private string _targetAssetPath = "Assets/VRSL_BakedParameterMap.asset";
+        public static readonly string targetAssetPath = "Assets/VRSL_BakedParameterMap.asset";
         public VRStageLighting_DMX_Static[] selectedFixtures = Array.Empty<VRStageLighting_DMX_Static>();
         #if VRSL_GPUREADBACK
         public VRSL_ReadBackFunction[] selectedGpuReadBacks = Array.Empty<VRSL_ReadBackFunction>();
@@ -34,6 +34,14 @@ namespace VRSL.EditorScripts
             }
             
             _window.Show();
+        }
+
+        private void EnsureArrayIsNotNullOrEmpty<T>(ref T[] array)
+        {
+            if (array == null || array.Length > 0 && array.All(x => x == null))
+            {
+                array = Array.Empty<T>();
+            }
         }
 
         private void OnGUI()
@@ -60,11 +68,7 @@ namespace VRSL.EditorScripts
             
             var so = new SerializedObject(this);
 
-            // If empty or slots are missing/null
-            if (selectedFixtures == null || selectedFixtures.Length > 0 && selectedFixtures.All(x => x == null))
-            {
-                selectedFixtures = Array.Empty<VRStageLighting_DMX_Static>();
-            }
+            EnsureArrayIsNotNullOrEmpty(ref selectedFixtures);
             
             var fixtures = so.FindProperty(nameof(selectedFixtures));
             if (fixtures != null)
@@ -75,16 +79,12 @@ namespace VRSL.EditorScripts
             
             if (GUILayout.Button("Get DMX Fixtures from scene"))
             {
-                selectedFixtures = FindObjectsOfType<VRStageLighting_DMX_Static>().Where(x => x.enableDMXChannels).ToArray();
+                selectedFixtures = GetAllFixturesInScene();
                 so.Update();
             }
             
             #if VRSL_GPUREADBACK
-            // If empty or slots are missing/null
-            if (selectedGpuReadBacks == null || selectedGpuReadBacks.Length > 0 && selectedGpuReadBacks.All(x => x == null))
-            {
-                selectedGpuReadBacks = Array.Empty<VRSL_ReadBackFunction>();
-            }
+            EnsureArrayIsNotNullOrEmpty(ref selectedGpuReadBacks);
 
             var readbacks = so.FindProperty(nameof(selectedGpuReadBacks));
             if (readbacks != null)
@@ -95,7 +95,7 @@ namespace VRSL.EditorScripts
             
             if (GUILayout.Button("Get DMX GPUReadBacks from scene"))
             {
-                selectedGpuReadBacks = FindObjectsOfType<VRSL_ReadBackFunction>().ToArray();
+                selectedGpuReadBacks = GetAllGpuReadbacksInScene();
                 so.Update();
             }
             #endif
@@ -105,7 +105,16 @@ namespace VRSL.EditorScripts
             
             if (fixtures != null && GUILayout.Button("Bake"))
             {
-                BakeTexture();
+                BakeTexture(targetAssetPath,
+                    selectedFixtures
+                    #if VRSL_GPUREADBACK
+                    , selectedGpuReadBacks
+                    #endif
+                    );
+                if (replaceParameterTextureInCurrentScene)
+                {
+                    ReplaceParameterMapTextureInCurrentScene(targetAssetPath);
+                }
             }
 
             var asset = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/VRSL_BakeTexture.asset");
@@ -117,7 +126,20 @@ namespace VRSL.EditorScripts
             EditorGUILayout.EndFoldoutHeaderGroup();
         }
 
-        private void BakeTexture()
+        public static VRStageLighting_DMX_Static[] GetAllFixturesInScene() =>
+            FindObjectsOfType<VRStageLighting_DMX_Static>().Where(x => x.enableDMXChannels).ToArray();
+
+        #if VRSL_GPUREADBACK
+        public static VRSL_ReadBackFunction[] GetAllGpuReadbacksInScene() =>
+            FindObjectsOfType<VRSL_ReadBackFunction>();
+        #endif
+
+        public static void BakeTexture(string path,
+            VRStageLighting_DMX_Static[] selectedFixtures
+            #if VRSL_GPUREADBACK
+            , VRSL_ReadBackFunction[] selectedGpuReadBacks
+            #endif
+            )
         {
             // Create texture
             var texture = new Texture2D(128, 128, TextureFormat.RGBAFloat, false);
@@ -126,8 +148,11 @@ namespace VRSL.EditorScripts
             
             // go through each fixture, grab their definition and channel start,
             // set pixel masks based on their parameter definitions
-            foreach (var fixture in selectedFixtures)
+            EditorUtility.DisplayProgressBar("Baking Texture...", "info", 0);
+            for (var i1 = 0; i1 < selectedFixtures.Length; i1++)
             {
+                var fixture = selectedFixtures[i1];
+                EditorUtility.DisplayProgressBar("Baking Texture...", $"fixtures ({i1}/{selectedFixtures.Length})", (float)i1/selectedFixtures.Length);
                 if (fixture == null) continue;
                 try
                 {
@@ -145,10 +170,10 @@ namespace VRSL.EditorScripts
                             if (previousParameter.ultra) previousChannelCount++;
                             if (previousParameter.uber) previousChannelCount++;
                         }
-                        
+
                         var index = fixture.GlobalChannelIndex + i + previousChannelCount;
                         var parameter = info.Parameters[i];
-                        
+
                         if (!GetTextureCoords(index, texture.width, texture.height, out var x, out var y))
                         {
                             continue;
@@ -157,10 +182,10 @@ namespace VRSL.EditorScripts
                         float g = parameter.fine ? 1 : 0;
                         float b = parameter.ultra ? 1 : 0;
                         //float a = parameter.uber ? 1 : 0; // for now I don't think anyone will ever use it, and it is easier to read texture with alpha = 1
-                        var color = new Color(1,g,b,1);
-                        
+                        var color = new Color(1, g, b, 1);
+
                         //Debug.Log($"{index}; x:{x}, y:{y} col:{color}");
-                        
+
                         texture.SetPixel(y, x, color);
                     }
                 }
@@ -171,13 +196,13 @@ namespace VRSL.EditorScripts
                     // soft ignore for now
                 }
             }
-        
-            #if VRSL_GPUREADBACK
+
+#if VRSL_GPUREADBACK
             // GPUReadBack functions
-            Debug.Log($"{selectedGpuReadBacks.Length}");
             for (var index = 0; index < selectedGpuReadBacks.Length; index++)
             {
                 var function = selectedGpuReadBacks[index];
+                EditorUtility.DisplayProgressBar("Baking Texture...", $"fixtures ({index}/{selectedGpuReadBacks.Length})", (float)index/selectedGpuReadBacks.Length);
 
                 for (int i = 0; i < function.size; i++)
                 {
@@ -202,41 +227,45 @@ namespace VRSL.EditorScripts
             }
             #endif
             
-            texture.Apply();
+            EditorUtility.DisplayProgressBar("Baking Texture...", $"Applying pixels and saving asset..", .9f);
+            
+            texture.Apply(); // Apply all changes to the pixels made earlier
             
             // Save asset
             // TODO: find a way to override asset content only (to keep same GUIDs so references won't break in other things)
-            if (File.Exists(_targetAssetPath))
+            if (File.Exists(path))
             {
-                Debug.LogWarning($"Texture at path '{_targetAssetPath}' already exists, overwriting.");
-                File.Delete(_targetAssetPath);
+                Debug.LogWarning($"Texture at path '{path}' already exists, overwriting.");
+                File.Delete(path);
             }
-            AssetDatabase.CreateAsset(texture, _targetAssetPath);
+            AssetDatabase.CreateAsset(texture, path);
             AssetDatabase.SaveAssets();
-
-            if (replaceParameterTextureInCurrentScene)
-            {
-                Debug.Log($"Replace parameter texture in current scene.");
-                // Assign texture to current Control Panel in the scene
-                var asset = AssetDatabase.LoadAssetAtPath(_targetAssetPath, typeof(Texture2D)) as Texture2D;
-                var controlPanel = UnityEngine.Object.FindObjectOfType<VRSL_LocalUIControlPanel>();
-                //controlPanel.dmxParametersMap = asset;
-                var so2 = new SerializedObject(controlPanel);
-                so2.FindProperty(nameof(controlPanel.dmxParametersMap)).objectReferenceValue = asset;
-                so2.ApplyModifiedProperties();
-            }
 
             // Save to PNG // Not doing that right now because it needs to have compression set to none
             // and it would require to use AssetImport extension which isn't quite what I need to do at the moment
             //SaveTextureAsPNG(texture, assetPath);
+            
+            EditorUtility.ClearProgressBar();
+        }
+
+        public static void ReplaceParameterMapTextureInCurrentScene(string pathToParameterMapAsset)
+        {
+            Debug.Log($"Replace parameter texture in current scene.");
+            // Assign texture to current Control Panel in the scene
+            var asset = AssetDatabase.LoadAssetAtPath(pathToParameterMapAsset, typeof(Texture2D)) as Texture2D;
+            var controlPanel = UnityEngine.Object.FindObjectOfType<VRSL_LocalUIControlPanel>();
+            //controlPanel.dmxParametersMap = asset;
+            var so2 = new SerializedObject(controlPanel);
+            so2.FindProperty(nameof(controlPanel.dmxParametersMap)).objectReferenceValue = asset;
+            so2.ApplyModifiedProperties();
         }
         
-        private int GetGlobalChannel(int universe, int channel)
+        private static int GetGlobalChannel(int universe, int channel)
         {
             return channel - 1 + ((universe - 1) * 512);
         }
 
-        private bool GetTextureCoords(int index, int width, int height, out int x, out int y)
+        private static bool GetTextureCoords(int index, int width, int height, out int x, out int y)
         {
             // Coords on 2D texture
             x = (int)((float)index / width);
@@ -250,7 +279,7 @@ namespace VRSL.EditorScripts
             return true;
         }
 
-        private void SaveTextureAsPNG(Texture2D texture, string path)
+        private static void SaveTextureAsPNG(Texture2D texture, string path)
         {
             var bytes = texture.EncodeToPNG();
             if (File.Exists(path))

@@ -169,6 +169,13 @@ namespace VRSL.EditorScripts
                         // todo: if we dont, opt in for baking
                         // todo: or just bake and assign
                         Debug.Log($"Auto fix for '{nameof(panel.dmxParametersMap)}' is in progress!");
+                        FixtureTextureBaker.BakeTexture(FixtureTextureBaker.targetAssetPath, 
+                            FixtureTextureBaker.GetAllFixturesInScene()
+                            #if VRSL_GPUREADBACK
+                            , FixtureTextureBaker.GetAllGpuReadbacksInScene()
+                            #endif
+                            );
+                        FixtureTextureBaker.ReplaceParameterMapTextureInCurrentScene(FixtureTextureBaker.targetAssetPath);
                     });
                     _setupWarningCount++;
                 }
