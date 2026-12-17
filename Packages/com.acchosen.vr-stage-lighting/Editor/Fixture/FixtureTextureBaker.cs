@@ -13,8 +13,9 @@ namespace VRSL.EditorScripts
 {
     public class FixtureTextureBaker : EditorWindow
     {
+        // TODO: expose functionality of baking to external scripts via static methods (dependency on editor window)
         private static FixtureTextureBaker _window;
-        private string _targetAssetPath = "Assets/VRSL_BakeTexture.asset";
+        private string _targetAssetPath = "Assets/VRSL_BakedParameterMap.asset";
         public VRStageLighting_DMX_Static[] selectedFixtures = Array.Empty<VRStageLighting_DMX_Static>();
         #if VRSL_GPUREADBACK
         public VRSL_ReadBackFunction[] selectedGpuReadBacks = Array.Empty<VRSL_ReadBackFunction>();
