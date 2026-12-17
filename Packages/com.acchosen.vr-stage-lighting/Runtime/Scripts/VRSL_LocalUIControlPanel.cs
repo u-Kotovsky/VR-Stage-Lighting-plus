@@ -271,7 +271,7 @@ namespace VRSL
                 {
                     renderTexture.material.SetFloat(_disableStrobe, GlobalDisableStrobe ? 1f : 0f);
                 }
-            }       
+            }
             foreach(var renderTexture in DMX_CRTS_Horizontal)
             {
                 if (renderTexture == null) continue;
@@ -279,7 +279,7 @@ namespace VRSL
                 {
                     renderTexture.material.SetFloat(_disableStrobe, GlobalDisableStrobe ? 1f : 0f);
                 }
-            }        
+            }
             foreach(var renderTexture in DMX_CRTS_Vertical)
             {
                 if (renderTexture == null) continue;

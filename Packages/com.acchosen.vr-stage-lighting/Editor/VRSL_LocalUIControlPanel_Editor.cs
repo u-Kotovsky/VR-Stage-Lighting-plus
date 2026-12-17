@@ -1,3 +1,4 @@
+using System.Linq;
 using UnityEngine;
 using UnityEngine.Serialization;
 using UnityEngine.UI;
@@ -12,6 +13,7 @@ using UnityEngine.Rendering;
 #endif
 
 #if UNITY_EDITOR && !COMPILER_UDONSHARP
+using System;
 using UnityEditor;
 using System.Collections.Generic;
 using System.IO;
@@ -27,9 +29,15 @@ using VRSL;
 namespace VRSL.EditorScripts
 {
     [CustomEditor(typeof(VRSL_LocalUIControlPanel))]
-    public class VRSL_LocalUIControlPanel_Editor : Editor
+    public class VRSL_LocalUIControlPanel_Editor : VRSL_UdonEditor
     {
-        SerializedProperty audioLinkLasers, audiolinkLights, dmxLights, isUsingDMX,isUsingAudioLink, fixtureDefGUID, volumetricMeshQuality;
+        private SerializedProperty 
+            audioLinkLasers, audiolinkLights, dmxLights, 
+            isUsingDMX,isUsingAudioLink, 
+            fixtureDefGUID, 
+            volumetricMeshQuality;
+
+        private bool _defaultInspectorFolded = false;
 
 
         public void OnEnable() 
@@ -46,73 +54,17 @@ namespace VRSL.EditorScripts
         public void _RemoveEmptyMaterials()
         {
             var controlPanel = (VRSL_LocalUIControlPanel)target;
-            var count = 0;
-            for(int i = 0; i < controlPanel.fixtureMaterials.Length; i++)
-            {
-                if(controlPanel.fixtureMaterials[i] == null)
-                {
-                    count++;
-                }
-            }
-            
+            var count = controlPanel.fixtureMaterials.Count(t => t == null);
+
             var newArray = new Material[controlPanel.fixtureMaterials.Length - count];
             var otherCount = 0;
-            for(int i = 0; i < controlPanel.fixtureMaterials.Length; i++)
+            foreach (var material in controlPanel.fixtureMaterials)
             {
-                if(controlPanel.fixtureMaterials[i] != null)
-                {
-                    newArray[otherCount] = controlPanel.fixtureMaterials[i];
-                    otherCount++;
-                }
+                if (material == null) continue;
+                newArray[otherCount] = material;
+                otherCount++;
             }
             controlPanel.fixtureMaterials = newArray;
-        }
-        
-        public static void DrawLogo()
-        {
-            //GUILayout.BeginArea(new Rect(0,0, Screen.width, Screen.height));
-            //GUILayout.FlexibleSpace();
-            //GUI.DrawTexture(pos,logo,ScaleMode.ScaleToFit);
-            //EditorGUI.DrawPreviewTexture(new Rect(0,0,400,150), logo);
-            Vector2 contentOffset = new Vector2(0f, -2f);
-            GUIStyle style = new GUIStyle(EditorStyles.label);
-            style.fixedHeight = 150;
-            //style.fixedWidth = 300;
-            style.contentOffset = contentOffset;
-            style.alignment = TextAnchor.MiddleCenter;
-            var rect = GUILayoutUtility.GetRect(300f, 140f, style);
-            //GUILayout.Label(logo,style, GUILayout.MaxWidth(500), GUILayout.MaxHeight(200));
-            //GUI.Box(rect, logo,style);
-            //GUILayout.Label(logo);
-            //GUILayout.FlexibleSpace();
-            //GUILayout.EndArea();
-        }
-        
-        private static Rect DrawShurikenCenteredTitle(string title, Vector2 contentOffset, int headerHeight)
-        {
-            var style = new GUIStyle("ShurikenModuleTitle");
-            style.font = new GUIStyle(EditorStyles.boldLabel).font;
-            style.border = new RectOffset(15, 7, 4, 4);
-            style.fontSize = 14;
-            style.fixedHeight = headerHeight;
-            style.contentOffset = contentOffset;
-            style.alignment = TextAnchor.MiddleCenter;
-            var rect = GUILayoutUtility.GetRect(16f, headerHeight, style);
-
-            GUI.Box(rect, title, style);
-            return rect;
-        }
-        
-        public static void ShurikenHeaderCentered(string title)
-        {
-            DrawShurikenCenteredTitle(title, new Vector2(0f, -2f), 22);
-        }
-        
-        private GUIContent Label(string label)
-        {
-            var content = new GUIContent();
-            content.text = label;
-            return content;
         }
         
         public override void OnInspectorGUI()
@@ -122,55 +74,71 @@ namespace VRSL.EditorScripts
 #endif
             EditorGUI.BeginChangeCheck();
             serializedObject.Update();
-            DrawLogo();
-            //ShurikenHeaderCentered(GetVersion());
+            DrawCenteredInfo();
+            
             EditorGUILayout.Space();
+            
             VRSL_LocalUIControlPanel controlPanel = (VRSL_LocalUIControlPanel)target;
-            if (GUILayout.Button(new GUIContent("Force Update Target AudioLink Sample Texture",
+
+            EditorGUILayout.BeginHorizontal();
+            if (GUILayout.Button(new GUIContent("Force Update AudioLink Sample Texture",
                     "Updates all AudioLink VRSL Fixtures to sample from the selected target texture when texture sampling is enabled on the fixture.")))
             {
                 controlPanel._ForceUpdateVideoSampleTexture();
             }
-            EditorGUILayout.Space();
             if (GUILayout.Button(new GUIContent("Apply Quality Modes to All Materials",
                     "Applies currently set quality modes to all materials.")))
             {
                 controlPanel._UpdateAllQualityModes();
             }
+            EditorGUILayout.EndHorizontal();
+            
             EditorGUILayout.Space();
+            
+            EditorGUILayout.BeginHorizontal();
             if (GUILayout.Button(new GUIContent("Search For VRSL Materials",
                     "Adds VRSL Compatible Materials in scene to materials lists")))
             {
                 controlPanel._GetNewMaterials();
             }
-            EditorGUILayout.Space();
             if (GUILayout.Button(new GUIContent("Remove Empty Materials",
                     "Removes all Empty Material slots from material lists.")))
             {
                 _RemoveEmptyMaterials();
             }
+            EditorGUILayout.EndHorizontal();
+            
             EditorGUILayout.Space();
-            if(isUsingDMX.boolValue)
+            
+            if (isUsingDMX.boolValue)
             {
-                //EditorGUILayout.PropertyField(dmxLights,true);
-                for(int i = 0; i < dmxLights.arraySize; i++)
+                for (int i = 0; i < dmxLights.arraySize; i++)
                 {
                     EditorGUILayout.PropertyField(dmxLights.GetArrayElementAtIndex(i));
                 }
             }
-            if(isUsingAudioLink.boolValue)
+            if (isUsingAudioLink.boolValue)
             {
-                for(int i = 0; i < dmxLights.arraySize; i++)
+                for (int i = 0; i < dmxLights.arraySize; i++)
                 {
                     EditorGUILayout.PropertyField(audiolinkLights.GetArrayElementAtIndex(i));
                     EditorGUILayout.PropertyField(audioLinkLasers.GetArrayElementAtIndex(i));
-                    //EditorGUILayout.PropertyField(audiolinkLights, true);
-                    //EditorGUILayout.PropertyField(audioLinkLasers,true);
                 }
             }
-            EditorGUILayout.LabelField("Fixture Definition GUID: " + fixtureDefGUID.stringValue);
-            EditorGUILayout.LabelField("Volumetric Mesh Quality State: " + volumetricMeshQuality.intValue);
-            base.OnInspectorGUI();
+            EditorGUILayout.LabelField($"Fixture Definition GUID (legacy): {fixtureDefGUID.stringValue}");
+            EditorGUILayout.LabelField($"Volumetric Mesh Quality State: {volumetricMeshQuality.intValue}");
+            
+            EditorGUILayout.LabelField($"Fixture infos: {FixtureManager.GetInstance().Fixtures.Count}");
+            
+            DisplaySetupInformation(controlPanel);
+
+            #region Default inspector
+            _defaultInspectorFolded = EditorGUILayout.Foldout(_defaultInspectorFolded, "Default Inspector");
+            if (_defaultInspectorFolded)
+            {
+                base.OnInspectorGUI();
+            }
+            #endregion
 
             if (EditorGUI.EndChangeCheck())
             {
@@ -178,6 +146,64 @@ namespace VRSL.EditorScripts
                 serializedObject.ApplyModifiedProperties();
                 Repaint();
             }
+        }
+
+        private bool _setupInformationFolded = true;
+        private int _setupWarningCount;
+
+        private void DisplaySetupInformation(VRSL_LocalUIControlPanel panel)
+        {
+            _setupInformationFolded = EditorGUILayout.BeginFoldoutHeaderGroup(_setupInformationFolded, "Setup Information");
+
+            if (_setupInformationFolded)
+            {
+                _setupWarningCount = 0;
+                
+                // check if stuff assigned
+                // todo: add easy fix buttons if one is available
+                if (panel.dmxParametersMap == null)
+                {
+                    AddHelpBox($"{nameof(panel.dmxParametersMap)} is not assigned!", MessageType.Error, true, () =>
+                    {
+                        // todo: if we have ParameterMap texture in unity project, find it and reference it.
+                        // todo: if we dont, opt in for baking
+                        // todo: or just bake and assign
+                        Debug.Log($"Auto fix for '{nameof(panel.dmxParametersMap)}' is in progress!");
+                    });
+                    _setupWarningCount++;
+                }
+
+                if (panel.videoSampleTargetTexture == null)
+                {
+                    AddHelpBox($"{nameof(panel.videoSampleTargetTexture)} is not assigned!", MessageType.Error, true,
+                        () =>
+                        {
+                            // todo: if it uses VideoTXL, try to find target texture
+                            // todo: if not, do not let user have autofix enabled lol
+                            Debug.Log($"Auto fix for '{nameof(panel.videoSampleTargetTexture)}' is in progress!");
+                        });
+                    _setupWarningCount++;
+                }
+
+                if (_setupWarningCount == 0)
+                {
+                    EditorGUILayout.LabelField($"There are no warnings found");
+                }
+            }
+            EditorGUILayout.EndFoldoutHeaderGroup();
+        }
+
+        private void AddHelpBox(string message, MessageType messageType = MessageType.Info, bool autoFix = false, Action autoFixCallback = null)
+        {
+            EditorGUILayout.BeginHorizontal();
+            EditorGUILayout.HelpBox(message, messageType);
+            GUI.enabled = autoFix;
+            if (GUILayout.Button("Auto Fix", GUILayout.MaxWidth(65), GUILayout.MaxHeight(38)))
+            {
+                autoFixCallback?.Invoke();
+            }
+            GUI.enabled = true;
+            EditorGUILayout.EndHorizontal();
         }
     }
 }

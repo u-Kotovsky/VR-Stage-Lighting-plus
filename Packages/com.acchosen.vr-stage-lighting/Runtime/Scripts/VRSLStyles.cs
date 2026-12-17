@@ -134,6 +134,15 @@ public class VRSLStyles : MonoBehaviour
         return style;
     }
     
+    public static GUIStyle LabelWithColor(Color color)
+    {
+        var style = new GUIStyle("label");
+        
+        style.normal.textColor = color;
+        
+        return style;
+    }
+    
     public static void DrawLogo()
     {
         //GUILayout.BeginArea(new Rect(0,0, Screen.width, Screen.height));
