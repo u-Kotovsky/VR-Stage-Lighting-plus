@@ -38,8 +38,7 @@ namespace VRSL.EditorScripts
             volumetricMeshQuality;
 
         private bool _defaultInspectorFolded = false;
-
-
+        
         public void OnEnable() 
         {
             audioLinkLasers = serializedObject.FindProperty("audioLinkLasers");
@@ -49,6 +48,11 @@ namespace VRSL.EditorScripts
             isUsingAudioLink = serializedObject.FindProperty("isUsingAudioLink");
             fixtureDefGUID = serializedObject.FindProperty("fixtureDefGUID");
             volumetricMeshQuality = serializedObject.FindProperty("volumetricMeshQuality");
+
+            // Write version of VRSL to the control panel text element.
+            var t = (VRSL_LocalUIControlPanel)target;
+            t.versionTextPro.text = $"v{Version}";
+            serializedObject.ApplyModifiedProperties();
         }
         
         public void _RemoveEmptyMaterials()

@@ -2980,7 +2980,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 29.800056, y: 98.00003}
-  m_SizeDelta: {x: 50, y: 10}
+  m_SizeDelta: {x: 100, y: 10}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &1378294496
 CanvasRenderer:
@@ -3010,7 +3010,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Ver 2.8.0 (M)
+  m_text: v2.9.2-alpha.3
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -7861,6 +7861,7 @@ MonoBehaviour:
   discoBallSliderTextPro: {fileID: 3167824875303615515}
   laserSliderTextPro: {fileID: 5863426476953459262}
   bloomSliderTextPro: {fileID: 6718389708864439656}
+  versionTextPro: {fileID: 6855343210921226305}
   fixtureIntensityMax: 1
   volumetricIntensityMax: 1
   projectionIntensityMax: 1
@@ -7930,7 +7931,7 @@ MonoBehaviour:
   panRangeTarget: 360
   tiltRangeTarget: -180
   useLegacyStaticLights: 0
-  sperateInGameInterpolationSpeed: 1
+  separateInGameInterpolationSpeed: 1
   inGameInterpolationModifier: 1.55
   outputDebugLogs: 0
   volumetricMeshQuality: 0

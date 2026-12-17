@@ -14,6 +14,8 @@ namespace VRSL.EditorScripts
         private const string DisplayVersionText = "VR Stage Lighting: <b><color=white>{0}</color></b>"; // 6a15ce is hard for eye to read.
         private const string PackagePath = "Packages/com.acchosen.vr-stage-lighting/package.json";
         private readonly Package _package = VRSLPackageUtility.ReadPackage(PackagePath);
+        
+        public string Version { get => _package.version; }
 
         protected void DrawCenteredInfo()
         {

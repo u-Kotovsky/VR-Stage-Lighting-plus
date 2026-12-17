@@ -117,6 +117,8 @@ namespace VRSL
 
         public TextMeshProUGUI masterSliderTextPro, fixtureSliderTextPro, volumetricSliderTextPro, projectionSliderTextPro, discoBallSliderTextPro, laserSliderTextPro, bloomSliderTextPro;
 
+        public TextMeshProUGUI versionTextPro;
+        
         public float fixtureIntensityMax = 1.0f, volumetricIntensityMax = 1.0f, projectionIntensityMax = 1.0f, discoballIntensityMax = 1.0f, laserIntensityMax = 1.0f;
         
         public Button strobeHighButton, strobeLowButton;
