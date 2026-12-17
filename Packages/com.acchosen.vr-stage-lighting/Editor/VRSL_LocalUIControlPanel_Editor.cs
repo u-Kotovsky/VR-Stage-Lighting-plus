@@ -149,7 +149,7 @@ namespace VRSL.EditorScripts
         }
 
         private bool _setupInformationFolded = true;
-        private int _setupWarningCount;
+        private int _setupProblemCount;
 
         private void DisplaySetupInformation(VRSL_LocalUIControlPanel panel)
         {
@@ -157,7 +157,7 @@ namespace VRSL.EditorScripts
 
             if (_setupInformationFolded)
             {
-                _setupWarningCount = 0;
+                _setupProblemCount = 0;
                 
                 // check if stuff assigned
                 // todo: add easy fix buttons if one is available
@@ -177,24 +177,24 @@ namespace VRSL.EditorScripts
                             );
                         FixtureTextureBaker.ReplaceParameterMapTextureInCurrentScene(FixtureTextureBaker.targetAssetPath);
                     });
-                    _setupWarningCount++;
+                    _setupProblemCount++;
                 }
 
                 if (panel.videoSampleTargetTexture == null)
                 {
-                    AddHelpBox($"{nameof(panel.videoSampleTargetTexture)} is not assigned!", MessageType.Error, true,
+                    AddHelpBox($"{nameof(panel.videoSampleTargetTexture)} is not assigned!", MessageType.Error, false, // todo: we do not have any fixes for this yet. do it manually
                         () =>
                         {
                             // todo: if it uses VideoTXL, try to find target texture
                             // todo: if not, do not let user have autofix enabled lol
                             Debug.Log($"Auto fix for '{nameof(panel.videoSampleTargetTexture)}' is in progress!");
                         });
-                    _setupWarningCount++;
+                    _setupProblemCount++;
                 }
 
-                if (_setupWarningCount == 0)
+                if (_setupProblemCount == 0)
                 {
-                    EditorGUILayout.LabelField($"There are no warnings found");
+                    EditorGUILayout.LabelField($"No problems found");
                 }
             }
             EditorGUILayout.EndFoldoutHeaderGroup();
