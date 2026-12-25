@@ -384,7 +384,10 @@ namespace VRSL
 
         private void OnApplicationQuit()
         {
+            Debug.Log($"{GetPrefix(nameof(OnApplicationQuit))} cleaning..");
             _ForceClearVideoSampleTextures();
+            _ClearDmxParameterMap();
+            _ClearDeserializerWithGlobalChannelCrt();
         }
 
         /// <summary>
@@ -421,6 +424,25 @@ namespace VRSL
             globalChannelCrt.material = targetDeserializerMaterial;
         }
 
+        private void _ClearDeserializerWithGlobalChannelCrt()
+        {
+            if (!targetDeserializerMaterial)
+            {
+                Debug.LogError($"{GetPrefix(nameof(_EnsureDeserializerGotVideoCRT))} Deserializer material on '{gameObject.name}' was not found. Please assign one.");
+                return;
+            }
+            
+            targetDeserializerMaterial.SetTexture(_mainTex, null);
+
+            if (!globalChannelCrt)
+            {
+                Debug.LogError($"{GetPrefix(nameof(_EnsureDeserializerGotVideoCRT))} Global channel container was not found (GlobalChannelCRT) on '{gameObject.name}' please assign one.");
+                return;
+            }
+
+            globalChannelCrt.material = null;
+        }
+
         /// <summary>
         /// Apply DMX Parameter Texture Map to the DMX Parameter Material
         /// </summary>
@@ -439,6 +461,17 @@ namespace VRSL
             }
 
             ApplyIfPropertyExists(dmxParametersMaterial, _parameterMap, dmxParametersMap);
+        }
+
+        private void _ClearDmxParameterMap()
+        {
+            if (!dmxParametersMaterial)
+            {
+                Debug.LogError($"{GetPrefix(nameof(_ApplyDmxParameterMap))} DMX Parameters material is invalid.");
+                return;
+            }
+
+            ApplyIfPropertyExists(dmxParametersMaterial, _parameterMap, null);
         }
         
         private void _CheckBloomAnimator()
