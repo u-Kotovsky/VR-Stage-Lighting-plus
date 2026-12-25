@@ -2009,15 +2009,15 @@ namespace VRSL.EditorScripts
                     }
 
                     EditorGUILayout.Space(4);
-                    string matEditorPrefix = showMaterialEditor ? "Hide " : "Show ";
-                    showMaterialEditor = EditorGUILayout.BeginFoldoutHeaderGroup(showMaterialEditor,Label(matEditorPrefix + "CRT Material Editor", "Show/Hide VRSL CRT Material Editors. "));
+                    string matEditorPrefix = showMaterialEditor ? "Hide" : "Show";
+                    showMaterialEditor = EditorGUILayout.BeginFoldoutHeaderGroup(showMaterialEditor,Label(matEditorPrefix + " CRT Material Editor", "Show/Hide VRSL CRT Material Editors. "));
                     EditorGUILayout.EndFoldoutHeaderGroup();
                     if (showMaterialEditor)
                     {
                         EditorGUILayout.Space(4);
                         EditorGUILayout.BeginVertical("box");
                         EditorGUI.indentLevel++;
-                        EditorGUILayout.PrefixLabel("Select A Custom Render Texture",followingStyle: "Popup", labelStyle: LongLabel(-10));
+                        EditorGUILayout.PrefixLabel("Select A Custom Render Texture", followingStyle: "Popup", labelStyle: LongLabel(-10));
                         materialChooser = EditorGUILayout.Popup(materialChooser,materialChooserList, GUILayout.MaxWidth(350f));
                         switch(so.FindProperty("DMXMode").intValue)
                         {
@@ -2200,17 +2200,17 @@ namespace VRSL.EditorScripts
                                 Repaint();
                             }
                             if (GUILayout.Button(Label("Legacy", "Spawn the legacy version of the uDesktop DMX Reader screen! Use send your DMX stream directly to the Unity Editor by copying your screen!"), HalfButton()))
+                            {
+                                Debug.Log($"{Prefix}: Spawning Legacy Desktop to Editor DMX Screen...");
+                                if (LoadPrefabs())
                                 {
-                                    Debug.Log($"{Prefix}: Spawning Legacy Desktop to Editor DMX Screen...");
-                                    if (LoadPrefabs())
-                                    {
-                                        SpawnPrefabWithUndo(uDesktopLegacyPrefab,
-                                            "Spawn Desktop To Editor Screen", false, false);
-                                        //Selection.SetActiveObjectWithContext(PrefabUtility.InstantiatePrefab(uDesktopLegacyPrefab as GameObject), null);
-                                    }
-
-                                    Repaint();
+                                    SpawnPrefabWithUndo(uDesktopLegacyPrefab,
+                                        "Spawn Desktop To Editor Screen", false, false);
+                                    //Selection.SetActiveObjectWithContext(PrefabUtility.InstantiatePrefab(uDesktopLegacyPrefab as GameObject), null);
                                 }
+
+                                Repaint();
+                            }
                             EditorGUILayout.EndHorizontal();
                         }
                         // EditorGUILayout.EndVertical();
@@ -2462,9 +2462,9 @@ namespace VRSL.EditorScripts
                         }
                         EditorGUILayout.EndHorizontal();
                         EditorGUILayout.BeginHorizontal(GUILayout.MaxWidth((position.width/2f)));
-                        if (GUILayout.Button(Label("ParLight " + legacyfixString, "Spawn the " + fp + " version of the DMX Parlight prefab!"), HalfButton()))
+                        if (GUILayout.Button(Label("ParLight " + legacyfixString, $"Spawn the {fp} version of the DMX ParLight prefab!"), HalfButton()))
                         {
-                            Debug.Log($"{Prefix}: Spawning DMX " + fp + " Parlight Prefab...");
+                            Debug.Log($"{Prefix}: Spawning DMX {fp} ParLight Prefab...");
                             if (LoadFixturePrefabs(mode))
                             {
                                 try
@@ -2472,13 +2472,13 @@ namespace VRSL.EditorScripts
                                     switch(mode)
                                     {
                                         case 0:
-                                            SpawnPrefabWithUndo(parlight_h, "Spawn Horizontal Parlight", true, false);
+                                            SpawnPrefabWithUndo(parlight_h, "Spawn Horizontal ParLight", true, false);
                                             break;
                                         case 1:
-                                            SpawnPrefabWithUndo(parlight_v, "Spawn Vertical Parlight", true, false);
+                                            SpawnPrefabWithUndo(parlight_v, "Spawn Vertical ParLight", true, false);
                                             break;
                                         case 2:
-                                            SpawnPrefabWithUndo(parlight_l, "Spawn Legacy Parlight", true, false);
+                                            SpawnPrefabWithUndo(parlight_l, "Spawn Legacy ParLight", true, false);
                                             break;
                                     }
                                 }
@@ -3453,44 +3453,30 @@ namespace VRSL.EditorScripts
                 {
                     foreach(var fixture in dmxLights)
                     {
-                        try
-                        {
-                            if (fixture != null)
-                            {
-                                Vector3 pos = fixture.light.transform.position;
-                                pos.y += 0.1f;
-                                pos.x -= 0.05f;
-                                Handles.Label(pos, "CH: " + fixture.light._GetDMXChannel() +"\n" + "ID: " + fixture.light.fixtureID, SceneLabel());
-                            }
-                        }
-                        catch(MissingReferenceException e)
-                        {
-                            Debug.LogException(e);
-                            continue;
-                        }
+                        if (fixture == null) continue;
+                        if (fixture.light == null) continue;
+                        
+                        Vector3 pos = fixture.light.transform.position;
+                        pos.y += 0.1f;
+                        pos.x -= 0.05f;
+                        Handles.Label(pos, $"CH: {fixture.light._GetDMXChannel()}\nID: {fixture.light.fixtureID}", SceneLabel());
                     }
                 }
                 else if (panel.fixtureGizmos == 2)
                 {
                     foreach(var fixture in dmxLights)
                     {
-                        try
-                        {
-                            if (fixture != null)
-                            {
-                                Vector3 pos = fixture.light.transform.position;
-                                pos.y+= 0.1f;
-                                pos.x -= 0.05f;
-                                Handles.Label(pos, "U: " + fixture.light._GetUniverse() +"\n" + "CH: " + fixture.light._GetDMXChannel() +"\n" + "ID: " + fixture.light.fixtureID, SceneLabel());
-                            }
-                        }
-                        catch(MissingReferenceException e)
-                        {
-                            Debug.LogException(e);
-                            continue;
-                        }
+                        if (fixture == null) continue;
+                        if (fixture.light == null) continue;
+                        
+                        Vector3 pos = fixture.light.transform.position;
+                        pos.y+= 0.1f;
+                        pos.x -= 0.05f;
+                        Handles.Label(
+                            pos, 
+                            $"U: {fixture.light._GetUniverse()}\nCH: {fixture.light._GetDMXChannel()}\nID: {fixture.light.fixtureID}", 
+                            SceneLabel());
                     }
-
                 }
             }
             

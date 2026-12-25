@@ -37,7 +37,7 @@ namespace VRSL.EditorScripts
             fixtureDefGUID, 
             volumetricMeshQuality;
 
-        private bool _defaultInspectorFolded = false;
+        private bool _defaultInspectorFolded;
         
         public void OnEnable() 
         {

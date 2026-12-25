@@ -17,6 +17,7 @@ namespace VRSL.EditorScripts
         private const string Prefix = "[VRSL Fixture]";
         private readonly BitArray _foldouts = GetBitArray(16, true);
         private VRSL_LocalUIControlPanel _panel;
+        private bool _isPanelValid;
 
         public void OnEnable()
         {
@@ -41,6 +42,7 @@ namespace VRSL.EditorScripts
             var component = FindObjectOfType<VRSL_LocalUIControlPanel>();
 
             _panel = component;
+            _isPanelValid = _panel != null;
         }
         
         private static void UpdateSettings(VRStageLighting_DMX_Static fixture)
@@ -84,7 +86,7 @@ namespace VRSL.EditorScripts
                         new GUIContent("Enable DMX", "The industry standard DMX Channel this fixture begins on. Most standard VRSL fixtures are 13 channels"),
                         fixture.enableDMXChannels);
 
-                if (serializedObject.FindProperty(nameof(fixture.enableDMXChannels)).boolValue && _panel != null)
+                if (serializedObject.FindProperty(nameof(fixture.enableDMXChannels)).boolValue && _isPanelValid)
                 {
                     #region Fixture Info
                     var fixtureInfoGuidProperty = serializedObject.FindProperty(nameof(VRStageLighting_DMX_Static.fixtureInfoGuid));
@@ -187,7 +189,6 @@ namespace VRSL.EditorScripts
             EditorGUILayout.Space();
             
             #region General Settings
-
             _foldouts[1] = EditorGUILayout.BeginFoldoutHeaderGroup(_foldouts[1], "General Settings");
             if (_foldouts[1])
             {
@@ -236,13 +237,11 @@ namespace VRSL.EditorScripts
                     EditorGUILayout.ColorField(new GUIContent("Emission Color"), fixture.lightColorTint, true, true, true);
             }
             EditorGUILayout.EndFoldoutHeaderGroup();
-
             #endregion
             
             EditorGUILayout.Space();
             
             #region Movement settings
-            
             _foldouts[2] = EditorGUILayout.BeginFoldoutHeaderGroup(_foldouts[2], "Movement Settings");
             if (_foldouts[2])
             {
@@ -268,13 +267,11 @@ namespace VRSL.EditorScripts
                             "Control the range of rotation for the tilt channel of the fixture"), fixture.maxMinTilt);
             }
             EditorGUILayout.EndFoldoutHeaderGroup();
-
             #endregion
             
             EditorGUILayout.Space();
             
             #region Fixture settings
-            
             _foldouts[3] = EditorGUILayout.BeginFoldoutHeaderGroup(_foldouts[3], "Fixture Settings");
             if (_foldouts[3])
             {
@@ -303,13 +300,11 @@ namespace VRSL.EditorScripts
                         fixture.selectGOBO, 1, 8);
             }
             EditorGUILayout.EndFoldoutHeaderGroup();
-
             #endregion
             
             EditorGUILayout.Space();
             
             #region Mesh settings
-            
             _foldouts[4] = EditorGUILayout.BeginFoldoutHeaderGroup(_foldouts[4], "Mesh Settings");
             if (_foldouts[4])
             {
@@ -331,7 +326,6 @@ namespace VRSL.EditorScripts
                 }
             }
             EditorGUILayout.EndFoldoutHeaderGroup();
-
             #endregion
             
             if (EditorGUI.EndChangeCheck())
