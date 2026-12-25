@@ -112,6 +112,24 @@ namespace VRSL.EditorScripts
 
         private int materialChooser;
 
+        [MenuItem("GameObject/VRSL/Local Control Panel")]
+        private static void AddVrslControlPanel()
+        {
+            var components = FindObjectsOfType<VRSL_LocalUIControlPanel>();
+            if (components.Length > 0)
+            {
+                Debug.LogError($"{Prefix}: Local Control Panel already created");
+                Selection.SetActiveObjectWithContext(components.FirstOrDefault(), null);
+                return;
+            }
+            
+            Debug.Log($"{Prefix}: Spawning Control Panel Prefab...");
+            if (LoadPrefabs())
+            {
+                SpawnPrefabWithUndo(controlPanelUiPrefab, "Spawn VRSL Control Panel", false, false);
+            }
+        }
+
         [MenuItem("VRSL/Control Panel", priority = 250)]
         private static void ShowWindow() 
         {
