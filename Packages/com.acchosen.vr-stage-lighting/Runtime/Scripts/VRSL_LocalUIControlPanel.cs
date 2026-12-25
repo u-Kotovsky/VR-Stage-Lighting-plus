@@ -40,13 +40,13 @@ namespace VRSL
     {
         #region Constants and readonly values
         public const int MaxUniverseCount = 30;
-        private readonly int _universalIntensity = Shader.PropertyToID("_UniversalIntensity");
-        private readonly int _mainTex = Shader.PropertyToID("_MainTex");
-        private readonly int _disableStrobe = Shader.PropertyToID("_DisableStrobe");
-        private readonly int _maximumSmoothnessDmx = Shader.PropertyToID("_MaximumSmoothnessDMX");
-        private readonly int _minimumSmoothnessDmx = Shader.PropertyToID("_MinimumSmoothnessDMX");
-        private readonly int _samplingTexture = Shader.PropertyToID("_SamplingTexture");
-        private readonly int _parameterMap = Shader.PropertyToID("_ParameterMap");
+        private readonly string _universalIntensity = "_UniversalIntensity";
+        private readonly string _mainTex = "_MainTex";
+        private readonly string _disableStrobe = "_DisableStrobe";
+        private readonly string _maximumSmoothnessDmx = "_MaximumSmoothnessDMX";
+        private readonly string _minimumSmoothnessDmx = "_MinimumSmoothnessDMX";
+        private readonly string _samplingTexture = "_SamplingTexture";
+        private readonly string _parameterMap = "_ParameterMap";
         #endregion
         
         #region DMX-required references
@@ -409,17 +409,22 @@ namespace VRSL
 
             if (!targetDeserializerMaterial.HasTexture(_mainTex))
             {
-                Debug.LogError($"{GetPrefix(nameof(_EnsureDeserializerGotVideoCRT))} Deserializer material on '{gameObject.name}' doesn't have texture property.");
+                Debug.LogError($"{GetPrefix(nameof(_EnsureDeserializerGotVideoCRT))} Deserializer material {targetDeserializerMaterial} on '{gameObject.name}' doesn't have texture property.");
                 return;
             }
             
+            Debug.Log($"{GetPrefix(nameof(_EnsureDeserializerGotVideoCRT))} Set {_mainTex} in deserializer {videoSampleTargetTexture}");
+            
             targetDeserializerMaterial.SetTexture(_mainTex, videoSampleTargetTexture);
+            targetDeserializerMaterial.mainTexture = videoSampleTargetTexture;
 
             if (!globalChannelCrt)
             {
                 Debug.LogError($"{GetPrefix(nameof(_EnsureDeserializerGotVideoCRT))} Global channel container was not found (GlobalChannelCRT) on '{gameObject.name}' please assign one.");
                 return;
             }
+            
+            Debug.Log($"{GetPrefix(nameof(_EnsureDeserializerGotVideoCRT))} Set global crt {globalChannelCrt}");
 
             globalChannelCrt.material = targetDeserializerMaterial;
         }
@@ -433,6 +438,7 @@ namespace VRSL
             }
             
             targetDeserializerMaterial.SetTexture(_mainTex, null);
+            targetDeserializerMaterial.mainTexture = null;
 
             if (!globalChannelCrt)
             {
@@ -1002,6 +1008,14 @@ namespace VRSL
             }
         }
 
+        private void ApplyIfPropertyExists(Material material, string propertyName, Texture texture)
+        {
+            if (material.HasProperty(propertyName))
+            {
+                material.SetTexture(propertyName, texture);
+            }
+        }
+
         #region Apply Keyword Helpers
         private void ApplyKeywordIfPropertyExists(Material material, int propertyId, string keyword)
         {
@@ -1066,6 +1080,17 @@ namespace VRSL
                 foreach (var material in materialArray)
                 {
                     ApplyIfPropertyExists(material, nameId, texture);
+                }
+            }
+        }
+
+        private void SetVideoSampleTextures(string propertyName, Texture texture, params Material[][] materialArrays)
+        {
+            foreach (var materialArray in materialArrays)
+            {
+                foreach (var material in materialArray)
+                {
+                    ApplyIfPropertyExists(material, propertyName, texture);
                 }
             }
         }
