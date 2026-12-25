@@ -11,11 +11,10 @@ This is mostly just a fork of [VR-Stage-Lighting](https://github.com/AcChosen/VR
 ---
 
 ## Changes
-It mostly contains some code cleanup, though partial, I didn't touch everything, did not refactor things I want to.<br>
-Also uses Binary encoding made by [Micca](https://github.com/micksam7). Code used from [micksam7/VRC-MDMX](https://github.com/micksam7/VRC-MDMX/tree/main/BinaryGridnode)<br>
-Now it has a prefab that uses [Torvid21/LUTBeams](https://github.com/Torvid21/LUTBeams)
-- requires this repository to be installed in your Assets folder for now, ~~in future would be nice to have it in package~~ now it has VPM repository [u-Kotovsky/LUTBeams](https://u-kotovsky.github.io/LUTBeams/) (fork made for VPM package)<br>
-new UI panel that fits VideoTXL style (very much based on VideoTXL)
+- It mostly contains some code cleanup, though partial, I didn't touch everything, did not refactor things I want to.<br>
+- Also uses Binary encoding made by [Micca](https://github.com/micksam7). Code used from [micksam7/VRC-MDMX](https://github.com/micksam7/VRC-MDMX/tree/main/BinaryGridnode)
+- Now it has a prefab that uses [u-Kotovsky/LUTBeams](https://u-kotovsky.github.io/LUTBeams/) (original creator is [Torvid21](https://github.com/Torvid21), I only made VPM-compatible fork.)
+- new UI panel that fits VideoTXL style (very much based on VideoTXL)
 
 ---
 
@@ -31,16 +30,18 @@ Currently supported packages:
 ---
 
 ## Setup
-- Download & put `Packages/com.acchosen.vr-stage-lighting` into your projects `Packages` folder and it should work **for now**
- - Make sure you do not have original VRSL installed in order for this to work.
+- [Add this fork to VPM](https://u-kotovsky.github.io/VR-Stage-Lighting-plus/) It uses same name as VRSL for somewhat backwards compatibility of package managers. New releases currently appear as `2.9.x-alphaX`
 - Install LUTBeam VPM from [u-Kotovsky/LUTBeams](https://u-kotovsky.github.io/LUTBeams/) (fork made for VPM package)
-- You need to put LocalUI panel through VRSL/Control Panel and hit Add LocalUI panel
-- Assign video texture to `videoSampleTexture` property in LocalUI panel.
+- `Add ControlPanel through GameObject/VRSL/Local Control Panel`
+- Assign video texture to `videoSampleTexture` property in Local Control Panel.
  - This setup mostly meant for 1920x1080 so other resolutions probably won't work right
  - and there's no other ways to put gridnode (probably for the best)
-- Once you put all your fixtures and assigned channels to them, make sure to save your work, open VRSL/Fixture Texture Baker, select all your fixtures and click Bake! It will generate a Parameters mapping texture that will let shader know where coarse, fine, ultra and uber channels are (for smoothing and snapping).
+- Once you put all your fixtures and assigned channels to them, make sure to save your work, open VRSL/Fixture Texture Baker, select all your fixtures and click Bake! It will generate a Parameters mapping texture
+
+## Parameters mapping
+We use it to tell shader where coarse, fine, ultra or uber is. It is mainly used so that fixtures don't need to bother converting these values themselves, readability, proper smoothing and snapping values.
  - You can read texture map as 
   - Red: Coarse (Same index)
   - Green: Fine (Index + 1)
-  - Blue: Ultra (Index + 2)
-  - Alpha: Uber (Index + 3) (unused for now, defaults to 1 for readability)
+  - Blue: Ultra (Index + 2) (Not implemented)
+  - Alpha: Uber (Index + 3) (Not implemented, unused for now, defaults to 1 for readability)
