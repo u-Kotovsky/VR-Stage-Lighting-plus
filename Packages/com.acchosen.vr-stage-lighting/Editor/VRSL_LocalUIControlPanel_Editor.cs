@@ -1,29 +1,15 @@
 using System.Linq;
 using UnityEngine;
-using UnityEngine.Serialization;
-using UnityEngine.UI;
-#if UDONSHARP
-using UdonSharp;
-using VRC.SDKBase;
-using VRC.Udon;
-using static VRC.SDKBase.VRCShader;
-#else
-using static UnityEngine.Shader;
-using UnityEngine.Rendering;
-#endif
 
 #if UNITY_EDITOR && !COMPILER_UDONSHARP
 using System;
 using UnityEditor;
 using System.Collections.Generic;
-using System.IO;
 
 #if UDONSHARP
 using UdonSharpEditor;
 #endif
 #endif
-
-using VRSL;
  
 #if !COMPILER_UDONSHARP && UNITY_EDITOR
 namespace VRSL.EditorScripts
@@ -103,7 +89,7 @@ namespace VRSL.EditorScripts
             if (GUILayout.Button(new GUIContent("Search For VRSL Materials",
                     "Adds VRSL Compatible Materials in scene to materials lists")))
             {
-                controlPanel._GetNewMaterials();
+                _GetNewMaterials(controlPanel);
             }
             if (GUILayout.Button(new GUIContent("Remove Empty Materials",
                     "Removes all Empty Material slots from material lists.")))
@@ -217,6 +203,66 @@ namespace VRSL.EditorScripts
             GUI.enabled = true;
             EditorGUILayout.EndHorizontal();
         }
+        
+        
+#if !COMPILER_UDONSHARP && UNITY_EDITOR
+        private static List<GameObject> GetAllObjectsOnlyInScene()
+        {
+            var objectsInScene = new List<GameObject>();
+
+            foreach (var obj in Resources.FindObjectsOfTypeAll(typeof(GameObject)) as GameObject[])
+            {
+                if (!EditorUtility.IsPersistent(obj.transform.root.gameObject) && !(obj.hideFlags == HideFlags.NotEditable || obj.hideFlags == HideFlags.HideAndDontSave))
+                    objectsInScene.Add(obj);
+            }
+
+            return objectsInScene;
+        }
+
+        public void _GetNewMaterials(VRSL_LocalUIControlPanel panel)
+        {
+            var sceneObjects = GetAllObjectsOnlyInScene();
+            var freshFixtureMats = new List<Material>(panel.fixtureMaterials);
+            var freshVolumetricMats = new List<Material>(panel.volumetricMaterials);
+            var freshProjectionMats = new List<Material>(panel.projectionMaterials);
+            
+            foreach(var obj in sceneObjects)
+            {
+                if (!obj.TryGetComponent<MeshRenderer>(out var meshRenderer)) continue;
+                
+                if (obj.name.Contains("Fixture") && (obj.name.Contains("Lamp") || obj.name.Contains("Mesh")))
+                {
+                    if (!freshFixtureMats.Contains(meshRenderer.sharedMaterial) && (meshRenderer.sharedMaterial.shader.FindPropertyIndex("_Band") != -1 || meshRenderer.sharedMaterial.shader.FindPropertyIndex("_DMXChannel") != -1))
+                    {
+                        freshFixtureMats.Add(meshRenderer.sharedMaterial);
+                    }
+                }
+                else if (obj.name.Contains("Volumetric") && (meshRenderer.sharedMaterial.shader.FindPropertyIndex("_Band") != -1 || meshRenderer.sharedMaterial.shader.FindPropertyIndex("_DMXChannel") != -1))
+                {
+                    if (!freshVolumetricMats.Contains(meshRenderer.sharedMaterial))
+                    {
+                        freshVolumetricMats.Add(meshRenderer.sharedMaterial);
+                    }
+                }
+                else if (obj.name.Contains("Projection") && (meshRenderer.sharedMaterial.shader.FindPropertyIndex("_Band") != -1 || meshRenderer.sharedMaterial.shader.FindPropertyIndex("_DMXChannel") != -1))
+                {
+                    if (!freshProjectionMats.Contains(meshRenderer.sharedMaterial))
+                    {
+                        freshProjectionMats.Add(meshRenderer.sharedMaterial);
+                    }
+                }
+            }
+
+            panel.fixtureMaterials = freshFixtureMats.ToArray();
+            panel.volumetricMaterials = freshVolumetricMats.ToArray();
+            panel.projectionMaterials = freshProjectionMats.ToArray();
+            
+            if (PrefabUtility.IsPartOfAnyPrefab(this))
+            {
+                PrefabUtility.RecordPrefabInstancePropertyModifications(this);
+            }
+        }
+#endif
     }
 }
 #endif

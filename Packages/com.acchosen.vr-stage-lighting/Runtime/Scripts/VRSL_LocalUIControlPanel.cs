@@ -11,11 +11,6 @@ using static UnityEngine.Shader;
 using UnityEngine.Rendering;
 #endif
 
-#if UNITY_EDITOR && !COMPILER_UDONSHARP
-using UnityEditor;
-using System.Collections.Generic;
-#endif
-
 using TMPro;
 
 namespace VRSL
@@ -1378,64 +1373,5 @@ namespace VRSL
                 }
             }
         }
-    
-#if !COMPILER_UDONSHARP && UNITY_EDITOR
-        private static List<GameObject> GetAllObjectsOnlyInScene()
-        {
-            var objectsInScene = new List<GameObject>();
-
-            foreach (var obj in Resources.FindObjectsOfTypeAll(typeof(GameObject)) as GameObject[])
-            {
-                if (!EditorUtility.IsPersistent(obj.transform.root.gameObject) && !(obj.hideFlags == HideFlags.NotEditable || obj.hideFlags == HideFlags.HideAndDontSave))
-                    objectsInScene.Add(obj);
-            }
-
-            return objectsInScene;
-        }
-
-        public void _GetNewMaterials()
-        {
-            var sceneObjects = GetAllObjectsOnlyInScene();
-            var freshFixtureMats = new List<Material>(fixtureMaterials);
-            var freshVolumetricMats = new List<Material>(volumetricMaterials);
-            var freshProjectionMats = new List<Material>(projectionMaterials);
-            
-            foreach(var obj in sceneObjects)
-            {
-                if (!obj.TryGetComponent<MeshRenderer>(out var meshRenderer)) continue;
-                
-                if (obj.name.Contains("Fixture") && (obj.name.Contains("Lamp") || obj.name.Contains("Mesh")))
-                {
-                    if (!freshFixtureMats.Contains(meshRenderer.sharedMaterial) && (meshRenderer.sharedMaterial.shader.FindPropertyIndex("_Band") != -1 || meshRenderer.sharedMaterial.shader.FindPropertyIndex("_DMXChannel") != -1))
-                    {
-                        freshFixtureMats.Add(meshRenderer.sharedMaterial);
-                    }
-                }
-                else if (obj.name.Contains("Volumetric") && (meshRenderer.sharedMaterial.shader.FindPropertyIndex("_Band") != -1 || meshRenderer.sharedMaterial.shader.FindPropertyIndex("_DMXChannel") != -1))
-                {
-                    if (!freshVolumetricMats.Contains(meshRenderer.sharedMaterial))
-                    {
-                        freshVolumetricMats.Add(meshRenderer.sharedMaterial);
-                    }
-                }
-                else if (obj.name.Contains("Projection") && (meshRenderer.sharedMaterial.shader.FindPropertyIndex("_Band") != -1 || meshRenderer.sharedMaterial.shader.FindPropertyIndex("_DMXChannel") != -1))
-                {
-                    if (!freshProjectionMats.Contains(meshRenderer.sharedMaterial))
-                    {
-                        freshProjectionMats.Add(meshRenderer.sharedMaterial);
-                    }
-                }
-            }
-
-            fixtureMaterials = freshFixtureMats.ToArray();
-            volumetricMaterials = freshVolumetricMats.ToArray();
-            projectionMaterials = freshProjectionMats.ToArray();
-            
-            if (PrefabUtility.IsPartOfAnyPrefab(this))
-            {
-                PrefabUtility.RecordPrefabInstancePropertyModifications(this);
-            }
-        }
-#endif
     }
 }
