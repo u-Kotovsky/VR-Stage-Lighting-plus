@@ -35,6 +35,10 @@ Shader "LUTBeam/VRSL Spotlight"
 		_FixtureRotationOrigin("Fixture Pivot Origin", Float) = (0, 0.014709, -1.02868, 0)
         
 		_ConeWidth("Cone Width", Range(0,5.5)) = 0
+        
+		_FinalIntensity("Final Intensity", Range(0,1)) = 1
+		_GlobalIntensity("Global Intensity", Range(0,1)) = 1
+		_GlobalIntensityBlend("Global Intensity Blend", Range(0,1)) = 1
 		_FixtureMaxIntensity ("Maximum Cone Intensity",Range (0,1)) = 1
 		_RedMultiplier ("Red Channel Multiplier", Range(0, 5)) = 1
 		_GreenMultiplier ("Green Channel Multiplier", Range(0, 5)) = 1
