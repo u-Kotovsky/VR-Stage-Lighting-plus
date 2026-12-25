@@ -99,6 +99,11 @@ namespace VRSL.EditorScripts
             EditorGUILayout.EndHorizontal();
             
             EditorGUILayout.Space();
+
+            if (GUILayout.Button("Generate Parameters Map"))
+            {
+                GenerateParameterMap();
+            }
             
             if (isUsingDMX.boolValue)
             {
@@ -160,13 +165,7 @@ namespace VRSL.EditorScripts
                         // todo: if we dont, opt in for baking
                         // todo: or just bake and assign
                         Debug.Log($"Auto fix for '{nameof(panel.dmxParametersMap)}' is in progress!");
-                        FixtureTextureBaker.BakeTexture(FixtureTextureBaker.targetAssetPath, 
-                            FixtureTextureBaker.GetAllFixturesInScene()
-                            #if VRSL_GPUREADBACK
-                            , FixtureTextureBaker.GetAllGpuReadbacksInScene()
-                            #endif
-                            );
-                        FixtureTextureBaker.ReplaceParameterMapTextureInCurrentScene(FixtureTextureBaker.targetAssetPath);
+                        GenerateParameterMap();
                     });
                     _setupProblemCount++;
                 }
@@ -189,6 +188,17 @@ namespace VRSL.EditorScripts
                 }
             }
             EditorGUILayout.EndFoldoutHeaderGroup();
+        }
+
+        private static void GenerateParameterMap()
+        {
+            FixtureTextureBaker.BakeTexture(FixtureTextureBaker.targetAssetPath, 
+                FixtureTextureBaker.GetAllFixturesInScene()
+#if VRSL_GPUREADBACK
+                , FixtureTextureBaker.GetAllGpuReadbacksInScene()
+#endif
+            );
+            FixtureTextureBaker.ReplaceParameterMapTextureInCurrentScene(FixtureTextureBaker.targetAssetPath);
         }
 
         private void AddHelpBox(string message, MessageType messageType = MessageType.Info, bool autoFix = false, Action autoFixCallback = null)
