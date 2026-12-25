@@ -165,6 +165,7 @@ namespace VRSL.EditorScripts
                 
                 // check if stuff assigned
                 // todo: add easy fix buttons if one is available
+                // TODO: some of them are DMX or AudioLink related only
                 if (panel.dmxParametersMap == null)
                 {
                     AddHelpBox($"{nameof(panel.dmxParametersMap)} is not assigned!", MessageType.Error, true, () =>

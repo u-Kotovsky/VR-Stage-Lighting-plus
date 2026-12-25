@@ -43,6 +43,7 @@ namespace VRSL
         MonoBehaviour
 #endif
     {
+        #region Constants and readonly values
         public const int MaxUniverseCount = 30;
         private readonly int _universalIntensity = Shader.PropertyToID("_UniversalIntensity");
         private readonly int _mainTex = Shader.PropertyToID("_MainTex");
@@ -51,12 +52,15 @@ namespace VRSL
         private readonly int _minimumSmoothnessDmx = Shader.PropertyToID("_MinimumSmoothnessDMX");
         private readonly int _samplingTexture = Shader.PropertyToID("_SamplingTexture");
         private readonly int _parameterMap = Shader.PropertyToID("_ParameterMap");
+        #endregion
         
+        #region DMX-required references
         public Texture videoSampleTargetTexture;
         public Texture dmxParametersMap;
         public Material dmxParametersMaterial;
         public Material targetDeserializerMaterial;
         public CustomRenderTexture globalChannelCrt;
+        #endregion
 
         #region Fixtures
         [SerializeField, HideInInspector]
@@ -145,7 +149,8 @@ namespace VRSL
         
         public bool isUsingDMX = true;
         public bool isUsingAudioLink = true;
-        
+
+        #region DMX Modes
         [Space(10)]
         [Header("0 = Horizontal Mode  1 = Vertical Mode  2 = Legacy Mode")]
         [Range(0 ,2)]
@@ -154,32 +159,45 @@ namespace VRSL
         private const int HORIZONTAL_MODE = 0;
         private const int VERTICAL_MODE = 1;
         private const int LEGACY_MODE = 2;
-        
+        #endregion
+
+        #region GI
         [Space(20)]
         public bool delayStrobeForGI = true;
+        [HideInInspector]
+        public bool useDMXGI;
+        #endregion
         
-        #region DMX custom render textures
+        #region CRTs
         [Space(5)]
-        public CustomRenderTexture[] DMX_CRTS_Horizontal;
-        public CustomRenderTexture[] DMX_CRTS_Vertical;
-        public CustomRenderTexture[] DMX_CRTS_Legacy;
-        public CustomRenderTexture[] AudioLink_CRTs;
+        public CustomRenderTexture[] DMX_CRTS_Horizontal,
+            DMX_CRTS_Vertical,
+            DMX_CRTS_Legacy,
+            AudioLink_CRTs;
+        private int 
+            _Udon_DMXGridRenderTexture, 
+            _Udon_DMXGridRenderTextureMovement, 
+            _Udon_DMXGridSpinTimer, 
+            _Udon_DMXGridStrobeTimer, 
+            _Udon_DMXGridStrobeOutput;
         #endregion
 
         [HideInInspector]
         public int fixtureGizmos;
 
         [HideInInspector]
-        public float panRangeTarget = 180f; 
-        [HideInInspector]
-        public float tiltRangeTarget = -180f;
+        public float 
+            panRangeTarget = 180f, 
+            tiltRangeTarget = -180f;
 
         [HideInInspector]
         public bool useLegacyStaticLights;
-        
+
+        #region InGame interpolation
         //public bool adjustInGameInterpolation;
         public bool separateInGameInterpolationSpeed = true;
         public float inGameInterpolationModifier = 1.55f;
+        #endregion
         
         public bool outputDebugLogs;
 
@@ -191,16 +209,6 @@ namespace VRSL
 
         [HideInInspector]
         public string fixtureSaveFile = "NONE";
-
-        [HideInInspector]
-        public bool useDMXGI;
-
-        private int 
-            _Udon_DMXGridRenderTexture, 
-            _Udon_DMXGridRenderTextureMovement, 
-            _Udon_DMXGridSpinTimer, 
-            _Udon_DMXGridStrobeTimer, 
-            _Udon_DMXGridStrobeOutput;
 
         #region Properties
         [SerializeField, FieldChangeCallback(nameof(VolumetricNoise))]
@@ -252,6 +260,7 @@ namespace VRSL
             {
                 _globalDisableStrobe = value;
                 SetStrobeTextureStatus();
+                Debug.Log($"{GetPrefix(nameof(GlobalDisableStrobe))} disable strobe?: {GlobalDisableStrobe}");
             }
             get => _globalDisableStrobe;
         }
@@ -262,35 +271,39 @@ namespace VRSL
         public void _ToggleGlobalStrobe()
         {
             GlobalDisableStrobe = !GlobalDisableStrobe;
+            Debug.Log($"{GetPrefix(nameof(_ToggleGlobalStrobe))} toggle disable strobe?: {GlobalDisableStrobe}");
         }
+
+        public readonly string Prefix = nameof(VRSL_LocalUIControlPanel);
+
+        private string GetPrefix(string methodName) =>
+            $"[{Prefix}:{methodName}]";
 
         private void SetStrobeTextureStatus()
         {
             foreach(var renderTexture in DMX_CRTS_Legacy)
             {
-                if (renderTexture == null) continue;
-                if (renderTexture.name.Contains("Strobe") && renderTexture.material.HasProperty(_disableStrobe))
-                {
-                    renderTexture.material.SetFloat(_disableStrobe, GlobalDisableStrobe ? 1f : 0f);
-                }
+                SetCrtStrobe(renderTexture);
             }
             foreach(var renderTexture in DMX_CRTS_Horizontal)
             {
-                if (renderTexture == null) continue;
-                if (renderTexture.name.Contains("Strobe") && renderTexture.material.HasProperty(_disableStrobe))
-                {
-                    renderTexture.material.SetFloat(_disableStrobe, GlobalDisableStrobe ? 1f : 0f);
-                }
+                SetCrtStrobe(renderTexture);
             }
             foreach(var renderTexture in DMX_CRTS_Vertical)
             {
-                if (renderTexture == null) continue;
-                if (renderTexture.name.Contains("Strobe") && renderTexture.material.HasProperty(_disableStrobe))
-                {
-                    renderTexture.material.SetFloat(_disableStrobe, GlobalDisableStrobe ? 1f : 0f);
-                }
+                SetCrtStrobe(renderTexture);
             }
             SetGlobalStrobeUI();     
+        }
+
+        private void SetCrtStrobe(CustomRenderTexture renderTexture)
+        {
+            if (renderTexture == null) return;
+            if (renderTexture.name.Contains("Strobe") && renderTexture.material.HasProperty(_disableStrobe))
+            {
+                renderTexture.material.SetFloat(_disableStrobe, GlobalDisableStrobe ? 1f : 0f);
+            }
+            Debug.Log($"{GetPrefix(nameof(SetCrtStrobe))} Disable strobe?: {GlobalDisableStrobe}");
         }
         
         private void _SetTextureIDS()
@@ -386,19 +399,19 @@ namespace VRSL
         {
             if (!targetDeserializerMaterial)
             {
-                Debug.LogError($"Deserializer material on '{gameObject.name}' was not found. Please assign one.");
+                Debug.LogError($"{GetPrefix(nameof(_EnsureDeserializerGotVideoCRT))} Deserializer material on '{gameObject.name}' was not found. Please assign one.");
                 return;
             }
 
             if (!videoSampleTargetTexture)
             {
-                Debug.LogError($"VideoCRT on '{gameObject.name}' was not found. Please assign one.");
+                Debug.LogError($"{GetPrefix(nameof(_EnsureDeserializerGotVideoCRT))} VideoCRT on '{gameObject.name}' was not found. Please assign one.");
                 return;
             }
 
             if (!targetDeserializerMaterial.HasTexture(_mainTex))
             {
-                Debug.LogError($"Deserializer material on '{gameObject.name}' doesn't have texture property.");
+                Debug.LogError($"{GetPrefix(nameof(_EnsureDeserializerGotVideoCRT))} Deserializer material on '{gameObject.name}' doesn't have texture property.");
                 return;
             }
             
@@ -406,7 +419,7 @@ namespace VRSL
 
             if (!globalChannelCrt)
             {
-                Debug.LogError($"Global channel container was not found (GlobalChannelCRT) on '{gameObject.name}' please assign one.");
+                Debug.LogError($"{GetPrefix(nameof(_EnsureDeserializerGotVideoCRT))} Global channel container was not found (GlobalChannelCRT) on '{gameObject.name}' please assign one.");
                 return;
             }
 
@@ -420,13 +433,13 @@ namespace VRSL
         {
             if (!dmxParametersMaterial)
             {
-                Debug.LogError($"DMX Parameters material is invalid.");
+                Debug.LogError($"{GetPrefix(nameof(_ApplyDmxParameterMap))} DMX Parameters material is invalid.");
                 return;
             }
 
             if (!dmxParametersMap)
             {
-                Debug.LogError($"DMX Parameters texture is invalid.");
+                Debug.LogError($"{GetPrefix(nameof(_ApplyDmxParameterMap))} DMX Parameters texture is invalid.");
                 return;
             }
 
@@ -479,6 +492,7 @@ namespace VRSL
         private void SetGlobalStrobeUI()
         {
             globalStrobeToggleButton.gameObject.SetActive(isUsingDMX);
+            UpdateStrobeButtons();
         }
         
         private void SetTextSafe(Text text, string value)
@@ -758,7 +772,7 @@ namespace VRSL
         }
         
         #region CustomRenderTexture methods
-        private void EnableCRTS(CustomRenderTexture[] customRenderTextures)
+        private void EnableCrts(CustomRenderTexture[] customRenderTextures)
         {
             foreach(var customRenderTexture in customRenderTextures)
             {
@@ -766,11 +780,11 @@ namespace VRSL
 #if UNITY_2022
                 customRenderTexture.updatePeriod = _targetCRTUpdateRate;
 #endif
-                if(customRenderTexture.name.Contains("Color"))
+                if (customRenderTexture.name.Contains("Color"))
                 {
-                    if(outputDebugLogs)
+                    if (outputDebugLogs)
                     {
-                        Debug.Log("DMX Color: " + customRenderTexture.name);
+                        Debug.Log($"{GetPrefix(nameof(EnableCrts))} DMX Color: " + customRenderTexture.name);
                     }
 #if UDONSHARP
                     VRCShader.SetGlobalTexture(_Udon_DMXGridRenderTexture, customRenderTexture);
@@ -778,11 +792,11 @@ namespace VRSL
                     Shader.SetGlobalTexture(_Udon_DMXGridRenderTexture, rt, RenderTextureSubElement.Default);
 #endif
                 }
-                else if(customRenderTexture.name.Contains("Movement"))
+                else if (customRenderTexture.name.Contains("Movement"))
                 {
-                    if(outputDebugLogs)
+                    if (outputDebugLogs)
                     {
-                        Debug.Log("DMX Movement: " + customRenderTexture.name);
+                        Debug.Log($"{GetPrefix(nameof(EnableCrts))} DMX Movement: " + customRenderTexture.name);
                     }
 #if UDONSHARP
                     VRCShader.SetGlobalTexture(_Udon_DMXGridRenderTextureMovement, customRenderTexture);
@@ -790,11 +804,11 @@ namespace VRSL
                     Shader.SetGlobalTexture(_Udon_DMXGridRenderTextureMovement, rt, RenderTextureSubElement.Default);
 #endif
                 }
-                else if(customRenderTexture.name.Contains("Spin"))
+                else if (customRenderTexture.name.Contains("Spin"))
                 {
-                    if(outputDebugLogs)
+                    if (outputDebugLogs)
                     {
-                        Debug.Log("DMX Spin Timings: " + customRenderTexture.name);
+                        Debug.Log($"{GetPrefix(nameof(EnableCrts))} DMX Spin Timings: " + customRenderTexture.name);
                     }
 #if UDONSHARP
                     VRCShader.SetGlobalTexture(_Udon_DMXGridSpinTimer, customRenderTexture);
@@ -802,14 +816,13 @@ namespace VRSL
                     Shader.SetGlobalTexture(_Udon_DMXGridSpinTimer, rt, RenderTextureSubElement.Default);
 #endif
                 }
-                else if(customRenderTexture.name.Contains("Strobe"))
+                else if (customRenderTexture.name.Contains("Strobe"))
                 {
-                    if(customRenderTexture.name.Contains("Timings"))
+                    if (customRenderTexture.name.Contains("Timings"))
                     {
-                        if(outputDebugLogs)
+                        if (outputDebugLogs)
                         {
-                            Debug.Log("DMX Strobe Timings: " + customRenderTexture.name);
-                            
+                            Debug.Log($"{GetPrefix(nameof(EnableCrts))} DMX Strobe Timings: " + customRenderTexture.name);
                         }
 #if UDONSHARP
                         VRCShader.SetGlobalTexture(_Udon_DMXGridStrobeTimer, customRenderTexture);
@@ -819,27 +832,27 @@ namespace VRSL
                     }
                     else
                     {
-                        //Debug.Log("Setting Strobe Output");
-                        if(delayStrobeForGI)
+                        //Debug.Log($"{GetPrefix(nameof(EnableCrts))} Setting Strobe Output");
+                        if (delayStrobeForGI)
                         {
-                            if(customRenderTexture.name.Contains("Delay-Final") && DMXMode != LEGACY_MODE)
+                            if (customRenderTexture.name.Contains("Delay-Final") && DMXMode != LEGACY_MODE)
                             {
 #if UDONSHARP
-                                if(outputDebugLogs)
+                                if (outputDebugLogs)
                                 {
-                                    Debug.Log("DMX Strobe Output: " + customRenderTexture.name);
+                                    Debug.Log($"{GetPrefix(nameof(EnableCrts))} DMX Strobe Output: " + customRenderTexture.name);
                                 }
                                 VRCShader.SetGlobalTexture(_Udon_DMXGridStrobeOutput, customRenderTexture);
 #else
                                 Shader.SetGlobalTexture(_Udon_DMXGridStrobeOutput, rt, RenderTextureSubElement.Default);
 #endif
                             }
-                            else if(DMXMode == LEGACY_MODE)
+                            else if (DMXMode == LEGACY_MODE)
                             {
 #if UDONSHARP
-                                if(outputDebugLogs)
+                                if (outputDebugLogs)
                                 {
-                                    Debug.Log("DMX Strobe Output: " + customRenderTexture.name);
+                                    Debug.Log($"{GetPrefix(nameof(EnableCrts))} DMX Strobe Output: " + customRenderTexture.name);
                                 }
                                 VRCShader.SetGlobalTexture(_Udon_DMXGridStrobeOutput, customRenderTexture);
 #else
@@ -849,12 +862,12 @@ namespace VRSL
                         }
                         else
                         {
-                            if(customRenderTexture.name.Contains("Delay") == false)
+                            if (!customRenderTexture.name.Contains("Delay"))
                             {           
 #if UDONSHARP
-                                if(outputDebugLogs)
+                                if (outputDebugLogs)
                                 {
-                                    Debug.Log("Strobe Output: " + customRenderTexture.name);
+                                    Debug.Log($"{GetPrefix(nameof(EnableCrts))} Strobe Output: " + customRenderTexture.name);
                                 }
                                 VRCShader.SetGlobalTexture(_Udon_DMXGridStrobeOutput, customRenderTexture);
 #else
@@ -867,7 +880,9 @@ namespace VRSL
             }
         }
         
-        private void DisableCRTS(CustomRenderTexture[] customRenderTextures)
+        
+        
+        private void DisableCrts(CustomRenderTexture[] customRenderTextures)
         {
             foreach(var customRenderTexture in customRenderTextures)
             {
@@ -882,32 +897,32 @@ namespace VRSL
                 switch(DMXMode)
                 {
                     case HORIZONTAL_MODE:
-                        EnableCRTS(DMX_CRTS_Horizontal);
-                        DisableCRTS(DMX_CRTS_Vertical);
-                        DisableCRTS(DMX_CRTS_Legacy);
+                        EnableCrts(DMX_CRTS_Horizontal);
+                        DisableCrts(DMX_CRTS_Vertical);
+                        DisableCrts(DMX_CRTS_Legacy);
                         break;
                     case VERTICAL_MODE:
-                        DisableCRTS(DMX_CRTS_Horizontal);
-                        EnableCRTS(DMX_CRTS_Vertical);
-                        DisableCRTS(DMX_CRTS_Legacy);
+                        DisableCrts(DMX_CRTS_Horizontal);
+                        EnableCrts(DMX_CRTS_Vertical);
+                        DisableCrts(DMX_CRTS_Legacy);
                         break;
                     case LEGACY_MODE:
-                        DisableCRTS(DMX_CRTS_Horizontal);
-                        DisableCRTS(DMX_CRTS_Vertical);
-                        EnableCRTS(DMX_CRTS_Legacy);
+                        DisableCrts(DMX_CRTS_Horizontal);
+                        DisableCrts(DMX_CRTS_Vertical);
+                        EnableCrts(DMX_CRTS_Legacy);
                         break;
                     default:
-                        DisableCRTS(DMX_CRTS_Horizontal);
-                        DisableCRTS(DMX_CRTS_Vertical);
-                        DisableCRTS(DMX_CRTS_Legacy);
+                        DisableCrts(DMX_CRTS_Horizontal);
+                        DisableCrts(DMX_CRTS_Vertical);
+                        DisableCrts(DMX_CRTS_Legacy);
                         break;
                 }
             }
             else
             {
-                DisableCRTS(DMX_CRTS_Horizontal);
-                DisableCRTS(DMX_CRTS_Vertical);
-                DisableCRTS(DMX_CRTS_Legacy);
+                DisableCrts(DMX_CRTS_Horizontal);
+                DisableCrts(DMX_CRTS_Vertical);
+                DisableCrts(DMX_CRTS_Legacy);
             }
         }
 
@@ -942,11 +957,11 @@ namespace VRSL
         {
             if(isUsingAudioLink)
             {
-                EnableCRTS(AudioLink_CRTs);
+                EnableCrts(AudioLink_CRTs);
             }
             else
             {
-                DisableCRTS(AudioLink_CRTs);
+                DisableCrts(AudioLink_CRTs);
             }
         }
         #endregion
