@@ -323,6 +323,7 @@ namespace VRSL.EditorScripts
                 {
                     var renderers = fixture.gameObject.GetComponentsInChildren<MeshRenderer>();
                     fixture.objRenderers = renderers;
+                    EditorUtility.SetDirty(fixture);
                 }
             }
             EditorGUILayout.EndFoldoutHeaderGroup();
