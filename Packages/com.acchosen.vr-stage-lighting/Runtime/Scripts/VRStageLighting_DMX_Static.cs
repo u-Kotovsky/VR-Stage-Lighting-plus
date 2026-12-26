@@ -17,6 +17,13 @@ namespace VRSL
         MonoBehaviour
 #endif
     {
+        private string Prefix = nameof(VRStageLighting_DMX_Static);
+
+        private string GetPrefix(string methodName)
+        {
+            return $"[{Prefix}:{methodName}]";
+        }
+        
         #region DMX Settings
         public bool enableDMXChannels = true;
         public bool IsDMX
@@ -366,7 +373,8 @@ namespace VRSL
         {
             if (objRenderers == null || objRenderers.Length <= 0)
             {
-                Debug.LogError($"There are no object renderers on {gameObject.name}.");
+                Debug.LogError(string.Format("{0} ({1}:{2}) There are no object renderers on {3}.",
+                    GetPrefix(nameof(_UpdateInstancedProperties)), nameof(isActive), isActive, gameObject.name));
                 return;
             }
             
