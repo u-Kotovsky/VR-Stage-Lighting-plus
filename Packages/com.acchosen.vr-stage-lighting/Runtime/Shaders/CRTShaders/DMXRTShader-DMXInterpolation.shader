@@ -3,7 +3,6 @@ Shader "VRSL/DMX CRTs/Interpolation"
     Properties
     {
         _DMXChannel ("DMX Channel (for legacy global movement speed)", Int) = 0
-        [Toggle] _EnableLegacyGlobalMovementSpeedChannel ("Enable Legacy Global Movement Speed Channel (disables individiual movement speed per sector)", Int) = 0
         [Toggle] _EnableDMX ("Enable Stream DMX/DMX Control", Int) = 0
         [Toggle(_SIGNAL_DETECTION)] _SignalDetectionSystem ("Enable Signal Detection System To Prevent Unnecesary Strobing", Int) = 0
         _SignalDetectionSensativity ("Signal Detection Sensativity", Range(0.0001,0.5)) = 0.025
@@ -37,7 +36,6 @@ Shader "VRSL/DMX CRTs/Interpolation"
             sampler2D _Tex;
             sampler2D _DMXTexture;
             SamplerState sampler_point_repeat;
-            int _EnableLegacyGlobalMovementSpeedChannel;
             half oscSmoothnessRAW;
             half3 rgbSmoothnessRaw;
             #define IF(a, b, c) lerp(b, c, step((fixed) (a), 0));

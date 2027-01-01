@@ -43,7 +43,6 @@ public class VRSLInspector : ShaderGUI
     MaterialProperty _EnableExtraChannels = null;
     MaterialProperty _DMXTexture = null;
     MaterialProperty _UseRawGrid = null;
-    MaterialProperty _EnableLegacyGlobalMovementSpeedChannel = null;
 
     MaterialProperty _GlobalIntensity = null;
     MaterialProperty _GlobalIntensityBlend = null;
@@ -1757,7 +1756,6 @@ public class VRSLInspector : ShaderGUI
         GUILayout.Space(5);
         EditorGUI.indentLevel++;
         matEditor.ShaderProperty(_UseOldSchoolSmoothing, new GUIContent("Use Old School Smoothing Technique", "Uses the old smoothing technique. Recommended for Light+Color Textures."));
-        matEditor.ShaderProperty(_EnableLegacyGlobalMovementSpeedChannel, new GUIContent("Enable Legacy Global Movement Speed", "Enables the use of the old Global Movement Speed Channel (DMX Channel 511) instead of having each sector have its own movement speed control. /nThis will always be true when compatibility mode is enabled"));
         matEditor.ShaderProperty(_EnableDMX, new GUIContent("Enable DMX", "Enables or Disables reading from the DMX Render Textures"));
         matEditor.ShaderProperty(_DMXChannel, new GUIContent("Sector","for legacy global movement speed"));
         matEditor.TexturePropertySingleLine(new GUIContent("DMX Grid Raw", "The raw DMX Render texture from the camera."),_DMXTexture);
