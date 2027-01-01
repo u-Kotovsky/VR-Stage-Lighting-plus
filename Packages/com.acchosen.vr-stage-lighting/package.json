@@ -17,5 +17,22 @@
   "legacyFiles": {},
   "hideInEditor": false,
   "license": "MIT",
-  "unity": "2019.4"
+  "unity": "2019.4",
+  "samples": [
+    {
+        "displayName": "AudioLinkScene",
+        "description": "",
+        "path": "Samples/AudioLink-Scenes"
+    },
+    {
+        "displayName": "DMX-AvatarTesting",
+        "description": "",
+        "path": "Samples/DMX-AvatarTesting"
+    },
+    {
+        "displayName": "DMX-EditorViaOSCScenes",
+        "description": "",
+        "path": "Samples/DMX-EditorViaOSCScenes"
+    }
+  ]
 }
