@@ -115,7 +115,6 @@ MonoBehaviour:
   enableDmxTranslate: 0
   dmxTranslateChannel: 0
   Channel: 0
-  legacyGoboRange: 0
   globalIntensity: 1
   finalIntensity: 1
   finalIntensityComponentMode: 0
@@ -157,6 +156,7 @@ MonoBehaviour:
   interactText: Use
   interactTextGO: {fileID: 0}
   proximity: 2
+  OutlineRenderers: []
   SynchronizePosition: 0
   AllowCollisionOwnershipTransfer: 0
   Reliable: 1
