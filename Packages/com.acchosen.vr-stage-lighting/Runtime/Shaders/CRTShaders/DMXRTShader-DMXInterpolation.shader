@@ -14,7 +14,7 @@ Shader "VRSL/DMX CRTs/Interpolation"
         _MaximumSmoothnessDMX ("Maximum Smoothness Value for OSc", Float) = 0
         
         _ParameterMap ("Parameter Map", 2D) = "black" {}
-        _SnapThreshold ("Snap threshold", Range(0, 1)) = 0.3
+        //_SnapThreshold ("Snap threshold", Range(0, 1)) = 0.7
     }
 
     SubShader
@@ -43,7 +43,7 @@ Shader "VRSL/DMX CRTs/Interpolation"
             #define IF(a, b, c) lerp(b, c, step((fixed) (a), 0));
             
             sampler2D _ParameterMap;
-            float _SnapThreshold;
+            const float _SnapThreshold = 0.5;
             
             #pragma multi_compile_local _ _OLD_SCHOOL_SMOOTHING
             #pragma multi_compile_local _ _SIGNAL_DETECTION
@@ -172,16 +172,11 @@ Shader "VRSL/DMX CRTs/Interpolation"
                     return lerp(clamp(lerp(previousFrame, currentFrame,smoothstep(0.0, 1.0, clamp(unity_DeltaTime.x,0.0,100.0))) , 0.0, 100.0), currentFrame, smoothness);
                 #else
                     //half currentVelocity = previousFrame.a;
-                    //if (abs(currentFrame.r - previousFrame.r) > 0.5)
-                    //{
-                    //    return currentFrame.r;
-                    //}
-                    //else
-                    //{
+                
+                    float nextFrame = lerp(DampComplex(previousFrame.r, currentFrame.r, smoothing, unity_DeltaTime.x, dmxSmoothness), currentFrame.r, dmxSmoothness * 0.1);
                         
-                        return abs(previousFrame - currentFrame) > _SnapThreshold 
-                            ? currentFrame.r 
-                            : lerp(DampComplex(previousFrame.r, currentFrame.r, smoothing, unity_DeltaTime.x, dmxSmoothness), currentFrame.r, dmxSmoothness * 0.1);
+                    return nextFrame; //abs(previousFrame - currentFrame) > _SnapThreshold 
+                        //? currentFrame.r : nextFrame;
                     //}
                 
                     //half output = SmoothDamp(previousFrame.r, currentFrame.r, currentVelocity, smoothing,100000.0,unity_DeltaTime.x);
