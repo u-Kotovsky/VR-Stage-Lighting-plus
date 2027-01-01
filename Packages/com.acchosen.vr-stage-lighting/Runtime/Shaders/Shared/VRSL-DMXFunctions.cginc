@@ -41,7 +41,7 @@ half getValueAtCoords(uint DMXChannel, sampler2D _DecodedTexture)
     if (channelIndex >= 16384) // 128*128 = 16384
         return 0.0h;
 
-    uint x = channelIndex % 128;
+    uint x = channelIndex % 128; // todo: have a place for constant width/height of read texture, or use ST?
     uint y = channelIndex / 128;
 
     float u = (x + 0.5) / 128.0; // center of pixel
@@ -151,6 +151,16 @@ half getFinalIntensity()
     return UNITY_ACCESS_INSTANCED_PROP(Props, _FinalIntensity);
 }
 #ifndef LASER
+    half getStrobeOutputValue(uint dmxChannel)
+    {
+        half strobe = getValueAtCoords(dmxChannel, _Udon_DMXGridStrobeOutput);
+        //check if we should even be strobing at all.
+        strobe = IF(isDMX() == 1, strobe, 1);
+        strobe = IF(isStrobe() == 1, strobe, 1);
+            
+        return strobe;
+    }
+
     half GetStrobeOutput(uint DMXChannel)
     {
         //half phase = getValueAtCoordsRaw(DMXChannel + 6, _Udon_DMXGridStrobeTimer);
@@ -229,20 +239,26 @@ half getFinalIntensity()
      * @param fine 8bit
      * @return 16bit value
      */
-    half GetValue(half coarse, half fine)
+    half getDmxWithFine(half coarse, half fine)
     {
+        // Calculate fine channel using bit shifting (ty happyrobot33!)
+        uint inputValue = uint(round(coarse * 255.0));
+        inputValue = inputValue << 8;
+        uint fineValue = uint(round(fine * 255.0));
+        inputValue = inputValue + fineValue;
+        coarse = inputValue / 65535.;
         return coarse + (fine / 256.0);
     }
 
     /**
-     * Get pan value in degrees by via start channel 3
+     * Get pan value in degrees by via start channel 0
      * With fine channel next to it
-     * @param DMXChannel start channel
+     * @param dmxChannel start channel
      * @return pan in degrees
      */
-    half GetPanValue(uint DMXChannel)
+    half GetPanValue(uint dmxChannel)
     {
-        half inputValue = getValueAtCoords(DMXChannel, _Udon_DMXGridRenderTextureMovement);
+        half inputValue = getValueAtCoords(dmxChannel, _Udon_DMXGridRenderTextureMovement);
 
         #if defined(VOLUMETRIC_YES) || defined(PROJECTION_YES) || defined(FIXTURE_EMIT) || defined(FIXTURE_SHADOWCAST) || defined(VRSL_SURFACE) || defined(VRSL_FLARE)
             return IF(isDMX() == 1, ((getMinMaxPan() * 2) * (inputValue)) - getMinMaxPan(), 0.0);
@@ -251,31 +267,44 @@ half getFinalIntensity()
         #endif
     }
 
-    /**
-     * Get tilt value in degrees by via start channel 3
-     * With fine channel next to it
-     * @param DMXChannel start channel
-     * @return tilt in degrees
-     */
-    half GetTiltValue(uint DMXChannel)
+    half getDmxTilt(uint dmxChannel)
     {
-        half inputValue = getValueAtCoords(DMXChannel + 2, _Udon_DMXGridRenderTextureMovement);
-    
+        half value = getValueAtCoords(dmxChannel, _Udon_DMXGridRenderTextureMovement);
+        
         #if defined(VOLUMETRIC_YES) || defined(PROJECTION_YES) || defined(FIXTURE_EMIT) || defined(FIXTURE_SHADOWCAST) || defined(VRSL_SURFACE) || defined(VRSL_FLARE)
-            return IF(isDMX() == 1, ((getMinMaxTilt() * 2) * inputValue) - getMinMaxTilt(), 0.0);
+        return IF(isDMX() == 1, ((getMinMaxTilt() * 2) * value) - getMinMaxTilt(), 0.0);
         #else
-            return IF(isDMX() == 1, ((_MaxMinTiltAngle * 2) * inputValue) - _MaxMinTiltAngle, 0.0);
+        return IF(isDMX() == 1, ((_MaxMinTiltAngle * 2) * value) - _MaxMinTiltAngle, 0.0);
         #endif
     }
 
-    //Function for getting the RGB Color Value (Channels 4, 5, and 6)
-    half4 GetDMXColor(uint DMXChannel)
+    /**
+     * Get tilt value in degrees by via start channel 2
+     * With fine channel next to it
+     * @param dmxChannel start channel
+     * @return tilt in degrees
+     */
+    half GetTiltValue(uint dmxChannel)
     {
-        half3 color = 1.;
+        return getDmxTilt(dmxChannel + 2);
+    }
 
-        color.r = getValueAtCoords(DMXChannel + 7, _Udon_DMXGridRenderTexture);
-        color.g = getValueAtCoords(DMXChannel + 8, _Udon_DMXGridRenderTexture);
-        color.b = getValueAtCoords(DMXChannel + 9, _Udon_DMXGridRenderTexture);
+    // Get color from DMX grid 
+    half3 getDmxColorValue(uint dmxChannel, sampler2D tex)
+    {
+        half3 color = half3(0,0,0);
+
+        color.r = getValueAtCoords(dmxChannel + 0, tex);
+        color.g = getValueAtCoords(dmxChannel + 1, tex);
+        color.b = getValueAtCoords(dmxChannel + 2, tex);
+    
+        return color;
+    }
+
+    //Function for getting the RGB Color Value (Channels 4, 5, and 6)
+    half4 GetDMXColor(uint dmxChannel)
+    {
+        half3 color = getDmxColorValue(dmxChannel + 7, _Udon_DMXGridRenderTexture);
 
         #if defined(PROJECTION_YES)
             color.r *= _RedMultiplier;
@@ -283,14 +312,14 @@ half getFinalIntensity()
             color.b *= _GreenMultiplier;
         #endif
 
-        //return IF(isDMX() == 1,lerp(fixed4(0,0,0,1), half4(color,1), GetDMXIntensity(DMXChannel, _FixtureMaxIntensity)), half4(color,1) * GetDMXIntensity(DMXChannel, _FixtureMaxIntensity));
-        return lerp(fixed4(0,0,0,1), half4(color,1), GetDMXIntensity(DMXChannel, _FixtureMaxIntensity));
+        return lerp(fixed4(0,0,0,1), half4(color,1), GetDMXIntensity(dmxChannel, _FixtureMaxIntensity));
     }
 
+    // Get cone width from DMX grid (dmxOffset: 4)
     half getDMXConeWidth(uint DMXChannel) //Motor Speed Channel// CHANNEL 5
     {
-        half inputValue = getValueAtCoords(DMXChannel + 4, _Udon_DMXGridRenderTexture);
-        half DMXWidth = lerp(0, 5.5, inputValue) - 1.5;
+        const half inputValue = getValueAtCoords(DMXChannel + 4, _Udon_DMXGridRenderTexture);
+        const half DMXWidth = lerp(0, 5.5, inputValue) - 1.5;
         return IF(isDMX() == 1, DMXWidth, getConeWidth());
     }
 #endif
